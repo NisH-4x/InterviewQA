@@ -1,8 +1,20 @@
 import fs from "fs"
+import mongoose from "mongoose";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { askAi } from "../services/openRouter.service.js";
 import User from "../models/user.model.js";
 import Interview from "../models/interview.model.js";
+
+/**
+ * Loads an interview only if it belongs to the caller. Returns null for a bad
+ * id or someone else's interview so callers can respond with a flat 404 and
+ * not reveal whether the id exists.
+ */
+const findOwnedInterview = async (interviewId, userId) => {
+  if (!mongoose.isValidObjectId(interviewId)) return null
+
+  return await Interview.findOne({ _id: interviewId, userId })
+}
 
 export const analyzeResume = async (req, res) => {
   try {
@@ -227,8 +239,19 @@ export const submitAnswer = async (req, res) => {
   try {
     const { interviewId, questionIndex, answer, timeTaken } = req.body
 
-    const interview = await Interview.findById(interviewId)
-    const question = interview.questions[questionIndex]
+    const interview = await findOwnedInterview(interviewId, req.userId)
+
+    if (!interview) {
+      return res.status(404).json({ message: "Interview not found" })
+    }
+
+    const index = Number(questionIndex)
+
+    if (!Number.isInteger(index) || index < 0 || index >= interview.questions.length) {
+      return res.status(400).json({ message: "Invalid question index" })
+    }
+
+    const question = interview.questions[index]
 
     // If no answer
     if (!answer) {
@@ -328,7 +351,8 @@ Answer: ${answer}
 
     return res.status(200).json({feedback :parsed.feedback})
   } catch (error) {
-    return res.status(500).json({message:`failed to submit answer ${error}`})
+    console.error("Submit answer error:", error)
+    return res.status(500).json({message:"Failed to submit answer"})
 
   }
 }
@@ -337,9 +361,9 @@ Answer: ${answer}
 export const finishInterview = async (req,res) => {
   try {
     const {interviewId} = req.body
-    const interview = await Interview.findById(interviewId)
+    const interview = await findOwnedInterview(interviewId, req.userId)
     if(!interview){
-      return res.status(400).json({message:"failed to find Interview"})
+      return res.status(404).json({message:"Interview not found"})
     }
 
     const totalQuestions = interview.questions.length;
@@ -392,7 +416,8 @@ export const finishInterview = async (req,res) => {
       })),
     })
   } catch (error) {
-    return res.status(500).json({message:`failed to finish Interview ${error}`})
+    console.error("Finish interview error:", error)
+    return res.status(500).json({message:"Failed to finish interview"})
   }
 }
 
@@ -412,7 +437,7 @@ export const getMyInterviews = async (req,res) => {
 
 export const getInterviewReport = async (req,res) => {
   try {
-    const interview = await Interview.findById(req.params.id)
+    const interview = await findOwnedInterview(req.params.id, req.userId)
 
     if (!interview) {
       return res.status(404).json({ message: "Interview not found" });
@@ -451,7 +476,8 @@ export const getInterviewReport = async (req,res) => {
     });
 
   } catch (error) {
-    return res.status(500).json({message:`failed to find currentUser Interview report ${error}`})
+    console.error("Interview report error:", error)
+    return res.status(500).json({message:"Failed to load interview report"})
   }
 }
 

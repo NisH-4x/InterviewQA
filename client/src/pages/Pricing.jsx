@@ -1,15 +1,15 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FaArrowLeft, FaCheckCircle } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
 import { motion } from "motion/react";
-import axios from 'axios';
-import { ServerUrl } from '../App';
+import api from '../utils/api';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 function Pricing() {
   const navigate = useNavigate()
   const [selectedPlan, setSelectedPlan] = useState("free");
   const [loadingPlan, setLoadingPlan] = useState(null);
+  const [serverPlans, setServerPlans] = useState({});
   const dispatch = useDispatch()
 
   const plans = [
@@ -58,31 +58,47 @@ function Pricing() {
 
 
 
+  // The server owns the price list; fetch it so the cards can't drift out of
+  // sync with what an order actually costs.
+  useEffect(() => {
+    const loadPlans = async () => {
+      try {
+        const result = await api.get("/api/payment/plans")
+
+        const byId = {}
+        result.data.forEach((serverPlan) => {
+          byId[serverPlan.id] = serverPlan
+        })
+        setServerPlans(byId)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+
+    loadPlans()
+  }, [])
+
   const handlePayment = async (plan) => {
     try {
       setLoadingPlan(plan.id)
 
-      const amount =  
-      plan.id === "basic" ? 100 :
-      plan.id === "pro" ? 500 : 0;
-
-      const result = await axios.post(ServerUrl + "/api/payment/order" , {
+      // Only the plan id is sent — the server decides amount and credits.
+      const result = await api.post("/api/payment/order" , {
         planId: plan.id,
-        amount: amount,
-        credits: plan.credits,
-      },{withCredentials:true})
-      
+      })
+
+      const credits = serverPlans[plan.id]?.credits ?? plan.credits
 
       const options = {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
       amount: result.data.amount,
       currency: "INR",
       name: "InterviewIQ.AI",
-      description: `${plan.name} - ${plan.credits} Credits`,
+      description: `${plan.name} - ${credits} Credits`,
       order_id: result.data.id,
 
       handler:async function (response) {
-        const verifypay = await axios.post(ServerUrl + "/api/payment/verify" ,response , {withCredentials:true})
+        const verifypay = await api.post("/api/payment/verify" ,response)
         dispatch(setUserData(verifypay.data.user))
 
           alert("Payment Successful 🎉 Credits Added!");
@@ -132,6 +148,11 @@ function Pricing() {
         {plans.map((plan) => {
           const isSelected = selectedPlan === plan.id
 
+          // Prefer the server's authoritative price and credits when loaded.
+          const authoritative = serverPlans[plan.id]
+          const price = authoritative ? `₹${authoritative.amount}` : plan.price
+          const credits = authoritative ? authoritative.credits : plan.credits
+
           return (
             <motion.div key={plan.id}
               whileHover={!plan.default && { scale: 1.03 }}
@@ -168,10 +189,10 @@ function Pricing() {
               {/* Price */}
               <div className="mt-4">
                 <span className="text-3xl font-bold text-emerald-600">
-                  {plan.price}
+                  {price}
                 </span>
                 <p className="text-gray-500 mt-1">
-                  {plan.credits} Credits
+                  {credits} Credits
                 </p>
               </div>
 

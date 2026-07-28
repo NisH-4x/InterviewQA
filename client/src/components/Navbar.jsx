@@ -6,8 +6,7 @@ import { HiOutlineLogout } from "react-icons/hi";
 import { FaUserAstronaut } from "react-icons/fa";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { ServerUrl } from '../App';
+import api, { clearToken } from '../utils/api';
 import { setUserData } from '../redux/userSlice';
 import AuthModel from './AuthModel';
 function Navbar() {
@@ -20,7 +19,8 @@ function Navbar() {
 
     const handleLogout = async () => {
         try {
-            await axios.get(ServerUrl + "/api/auth/logout" , {withCredentials:true})
+            await api.get("/api/auth/logout")
+            clearToken()
             dispatch(setUserData(null))
             setShowCreditPopup(false)
             setShowUserPopup(false)

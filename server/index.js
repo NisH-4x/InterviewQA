@@ -10,9 +10,15 @@ import interviewRouter from "./routes/interview.route.js"
 import paymentRouter from "./routes/payment.route.js"
 
 const app = express()
+
+// Comma-separated list of allowed frontend origins. See .env.example.
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+
 app.use(cors({
-    // origin:"http://localhost:5173",
-    origin:"https://interview-qa-sciq.vercel.app",
+    origin:allowedOrigins,
     credentials:true
 }))
 
@@ -24,8 +30,8 @@ app.use("/api/user", userRouter)
 app.use("/api/interview" , interviewRouter)
 app.use("/api/payment" , paymentRouter)
 
-const PORT = process.env.PORT || 6000
+const PORT = process.env.PORT || 8000
 app.listen(PORT , ()=>{
-    console.log(`Server running on portt ${PORT}`)
+    console.log(`Server running on port ${PORT}`)
     connectDb()
 })
