@@ -66,8 +66,8 @@ function Home() {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8 }}
               className='text-gray-500 mt-6 max-w-2xl mx-auto text-lg'>
-              Role-based mock interviews with smart follow-ups,
-              adaptive difficulty and real-time performance evaluation.
+              Role-based mock interviews with resume-aware questions,
+              a timed difficulty ramp and instant per-answer scoring.
 
             </motion.p>
 
@@ -111,13 +111,13 @@ function Home() {
                   icon: <BsRobot size={24} />,
                   step: "STEP 1",
                   title: "Role & Experience Selection",
-                  desc: "AI adjusts difficulty based on selected job role."
+                  desc: "Questions are written for your role, experience and resume."
                 },
                 {
                   icon: <BsMic size={24} />,
                   step: "STEP 2",
-                  title: "Smart Voice Interview",
-                  desc: "Dynamic follow-up questions based on your answers."
+                  title: "Voice Interview",
+                  desc: "The AI interviewer asks out loud — speak your answer or type it."
                 },
                 {
                   icon: <BsClock size={24} />,
@@ -174,7 +174,7 @@ function Home() {
                     image: evalImg,
                     icon: <BsBarChart size={20} />,
                     title: "AI Answer Evaluation",
-                    desc: "Scores communication, technical accuracy and confidence."
+                    desc: "Every answer scored on communication, correctness and confidence."
                   },
                   {
                     image: resumeImg,
@@ -186,13 +186,13 @@ function Home() {
                     image: pdfImg,
                     icon: <BsFileEarmarkText size={20} />,
                     title: "Downloadable PDF Report",
-                    desc: "Detailed strengths, weaknesses and improvement insights."
+                    desc: "Score breakdown, per-question feedback and written advice."
                   },
                   {
                     image: analyticsImg,
                     icon: <BsBarChart size={20} />,
                     title: "History & Analytics",
-                    desc: "Track progress with performance graphs and topic analysis."
+                    desc: "Revisit past interviews with score charts and full feedback."
                   }
                 ].map((item, index) => (
                   <motion.div key={index}
@@ -252,13 +252,13 @@ function Home() {
 
                   {
                     img: confidenceImg,
-                    title: "Confidence Detection",
-                    desc: "Basic tone and voice analysis insights."
+                    title: "Confidence Scoring",
+                    desc: "How clear and assured your answers read to the interviewer."
                   },
                   {
                     img: creditImg,
                     title: "Credits System",
-                    desc: "Unlock premium interview sessions easily."
+                    desc: "Start with 100 free credits. Each interview costs 50."
                   }
                 ].map((mode, index) => (
                   <motion.div key={index}

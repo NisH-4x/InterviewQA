@@ -3,6 +3,8 @@ import { FaArrowLeft, FaCheckCircle } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
 import { motion } from "motion/react";
 import api from '../utils/api';
+import { getErrorMessage } from '../utils/errorMessage';
+import Alert from '../components/Alert';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 function Pricing() {
@@ -10,20 +12,24 @@ function Pricing() {
   const [selectedPlan, setSelectedPlan] = useState("free");
   const [loadingPlan, setLoadingPlan] = useState(null);
   const [serverPlans, setServerPlans] = useState({});
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const dispatch = useDispatch()
 
+  // Every plan unlocks the same features — the only difference is how many
+  // interviews you get. Keep this copy honest about that.
   const plans = [
     {
       id: "free",
       name: "Free",
       price: "₹0",
       credits: 100,
-      description: "Perfect for beginners starting interview preparation.",
+      description: "Included with every new account.",
       features: [
-        "100 AI Interview Credits",
-        "Basic Performance Report",
-        "Voice Interview Access",
-        "Limited History Tracking",
+        "100 credits — 2 interviews",
+        "Voice interview with AI interviewer",
+        "Per-answer scoring and feedback",
+        "PDF report and full history",
       ],
       default: true,
     },
@@ -32,12 +38,12 @@ function Pricing() {
       name: "Starter Pack",
       price: "₹100",
       credits: 150,
-      description: "Great for focused practice and skill improvement.",
+      description: "A top-up for focused practice.",
       features: [
-        "150 AI Interview Credits",
-        "Detailed Feedback",
-        "Performance Analytics",
-        "Full Interview History",
+        "150 credits — 3 interviews",
+        "Voice interview with AI interviewer",
+        "Per-answer scoring and feedback",
+        "PDF report and full history",
       ],
     },
     {
@@ -45,12 +51,12 @@ function Pricing() {
       name: "Pro Pack",
       price: "₹500",
       credits: 650,
-      description: "Best value for serious job preparation.",
+      description: "Best value per interview.",
       features: [
-        "650 AI Interview Credits",
-        "Advanced AI Feedback",
-        "Skill Trend Analysis",
-        "Priority AI Processing",
+        "650 credits — 13 interviews",
+        "Voice interview with AI interviewer",
+        "Per-answer scoring and feedback",
+        "PDF report and full history",
       ],
       badge: "Best Value",
     },
@@ -71,7 +77,8 @@ function Pricing() {
         })
         setServerPlans(byId)
       } catch (error) {
-        console.log(error)
+        // Non-fatal: the cards fall back to their built-in copy.
+        console.error(error)
       }
     }
 
@@ -81,6 +88,8 @@ function Pricing() {
   const handlePayment = async (plan) => {
     try {
       setLoadingPlan(plan.id)
+      setError("")
+      setSuccess("")
 
       // Only the plan id is sent — the server decides amount and credits.
       const result = await api.post("/api/payment/order" , {
@@ -98,12 +107,20 @@ function Pricing() {
       order_id: result.data.id,
 
       handler:async function (response) {
-        const verifypay = await api.post("/api/payment/verify" ,response)
-        dispatch(setUserData(verifypay.data.user))
+        try {
+          const verifypay = await api.post("/api/payment/verify" ,response)
+          dispatch(setUserData(verifypay.data.user))
 
-          alert("Payment Successful 🎉 Credits Added!");
-          navigate("/")
-
+          setSuccess(`Payment successful — ${credits} credits added to your account.`)
+          setTimeout(() => navigate("/"), 1800)
+        } catch (error) {
+          setError(getErrorMessage(error, "Your payment went through but we couldn't add the credits. Contact support with your payment id."))
+        }
+      },
+      modal: {
+        ondismiss: function () {
+          setLoadingPlan(null)
+        },
       },
       theme:{
         color: "#10b981",
@@ -112,11 +129,17 @@ function Pricing() {
       }
 
       const rzp = new window.Razorpay(options)
+
+      rzp.on("payment.failed", function (response) {
+        setError(response?.error?.description || "The payment failed. No credits were charged.")
+        setLoadingPlan(null)
+      })
+
       rzp.open()
 
       setLoadingPlan(null);
     } catch (error) {
-     console.log(error)
+     setError(getErrorMessage(error, "We couldn't start checkout. Please try again."))
      setLoadingPlan(null);
     }
   }
@@ -140,6 +163,11 @@ function Pricing() {
             Flexible pricing to match your interview preparation goals.
           </p>
         </div>
+      </div>
+
+      <div className='max-w-6xl mx-auto mb-8 space-y-3'>
+        <Alert message={error} onClose={() => setError("")} />
+        <Alert message={success} variant='success' />
       </div>
 
 

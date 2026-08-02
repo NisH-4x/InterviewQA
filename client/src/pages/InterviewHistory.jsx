@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../utils/api'
+import { getErrorMessage } from '../utils/errorMessage'
+import Alert from '../components/Alert'
 import { FaArrowLeft } from 'react-icons/fa'
 function InterviewHistory() {
     const [interviews, setInterviews] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState("")
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -14,7 +18,9 @@ function InterviewHistory() {
                 setInterviews(result.data)
 
             } catch (error) {
-                console.log(error)
+                setError(getErrorMessage(error, "We couldn't load your interview history."))
+            } finally {
+                setLoading(false)
             }
 
         }
@@ -45,10 +51,19 @@ function InterviewHistory() {
                 </div>
 
 
-                {interviews.length === 0 ?
+                <Alert message={error} onClose={() => setError("")} className='mb-6' />
+
+                {loading ?
+                    <div className='bg-white p-10 rounded-2xl shadow text-center'>
+                        <p className='text-gray-500'>Loading your interviews...</p>
+                    </div>
+
+                    : interviews.length === 0 ?
                     <div className='bg-white p-10 rounded-2xl shadow text-center'>
                         <p className='text-gray-500'>
-                            No interviews found. Start your first interview.
+                            {error
+                                ? "We couldn't load your history. Please refresh to try again."
+                                : "No interviews found. Start your first interview."}
                         </p>
 
                     </div>

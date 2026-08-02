@@ -8,6 +8,8 @@ import { useState } from 'react'
 import { useRef } from 'react'
 import { useEffect } from 'react'
 import api from '../utils/api'
+import { getErrorMessage } from '../utils/errorMessage'
+import Alert from './Alert'
 import { BsArrowRight } from 'react-icons/bs'
 
 function Step2Interview({ interviewData, onFinish }) {
@@ -28,6 +30,7 @@ function Step2Interview({ interviewData, onFinish }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [voiceGender, setVoiceGender] = useState("female");
   const [subtitle, setSubtitle] = useState("");
+  const [error, setError] = useState("");
 
 
   const videoRef = useRef(null);
@@ -248,6 +251,7 @@ function Step2Interview({ interviewData, onFinish }) {
     if (isSubmitting) return;
     stopMic()
     setIsSubmitting(true)
+    setError("")
 
     try {
       const result = await api.post("/api/interview/submit-answer", {
@@ -262,8 +266,8 @@ function Step2Interview({ interviewData, onFinish }) {
       speakText(result.data.feedback)
       setIsSubmitting(false)
     } catch (error) {
-console.log(error)
-setIsSubmitting(false)
+      setError(getErrorMessage(error, "We couldn't score that answer. Please try submitting again."))
+      setIsSubmitting(false)
     }
   }
 
@@ -289,13 +293,13 @@ setIsSubmitting(false)
   const finishInterview = async () => {
     stopMic()
     setIsMicOn(false)
+    setError("")
     try {
       const result = await api.post("/api/interview/finish" , { interviewId})
 
-      console.log(result.data)
       onFinish(result.data)
     } catch (error) {
-      console.log(error)
+      setError(getErrorMessage(error, "We couldn't build your report. Your answers are saved — try again from your history."))
     }
   }
 
@@ -410,6 +414,8 @@ setIsSubmitting(false)
             value={answer}
             className="flex-1 bg-gray-100 p-4 sm:p-6 rounded-2xl resize-none outline-none border border-gray-200 focus:ring-2 focus:ring-emerald-500 transition text-gray-800" />
 
+
+          <Alert message={error} onClose={() => setError("")} className='mt-6' />
 
          {!feedback ? ( <div className='flex items-center gap-4 mt-6'>
             <motion.button

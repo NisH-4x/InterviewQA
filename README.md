@@ -13,9 +13,9 @@ Built with React 19, Express 5, MongoDB and GPT-4o-mini via OpenRouter.
 | **App** | https://interview-qa-sciq.vercel.app |
 | **API** | https://interviewqa-backend.onrender.com |
 
-> **Heads up:** the API runs on Render's free tier and spins down when idle. The first request after a period of inactivity takes **~30 seconds** to cold-start, so the initial page load may hang before your session resolves. Reload once it wakes up.
->
-> The voice interview uses the Web Speech API — **use Chrome or Edge**. Speech recognition is not available in Firefox or Safari.
+> **Heads up:** the voice interview uses the Web Speech API — **use Chrome or Edge**. Speech recognition is not available in Firefox or Safari.
+
+The API runs on Render's free tier, which sleeps after ~15 minutes of inactivity and then takes ~30 seconds to cold-start. A [GitHub Actions workflow](.github/workflows/keep-alive.yml) pings `/api/health` every 10 minutes to keep it awake, and if a cold start does happen the app shows a "waking up the server" notice instead of silently hanging.
 
 ---
 
@@ -242,6 +242,7 @@ Every interview route is scoped to the caller — an interview that belongs to a
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | `POST` | `/api/auth/google` | – | Body: `{ idToken }` — a Firebase ID token. Verified server-side, then returns `{ user, token }` and sets the session cookie |
+| `GET` | `/api/health` | – | Liveness probe. No auth, no database query — used by the keep-alive ping |
 | `GET` | `/api/auth/logout` | – | Clears the session cookie |
 | `GET` | `/api/user/current-user` | ✓ | Returns the signed-in user |
 | `POST` | `/api/interview/resume` | ✓ | `multipart/form-data`, field `resume` (PDF, max 5 MB). Extracts role, experience, projects, skills |
@@ -264,7 +265,8 @@ Being upfront about what this does and doesn't do:
 - **The interviewer's voice depends on your OS.** Available system voices are matched by name, so the avatar's gender and accent vary by machine.
 - **Questions are generated up front**, all five at once, before you answer anything. There are no follow-up questions based on your responses.
 - **Confidence is scored from your words, not your voice.** No audio is recorded, uploaded or analysed — the model infers confidence from the answer text alone.
-- **Paid plans only add credits.** Every account has the same feature set regardless of plan.
+- **Paid plans only add credits.** Every account has the same feature set regardless of plan; the packs differ in price per interview.
+- **The keep-alive ping is best-effort.** GitHub's scheduled workflows are queued, not guaranteed — a run can be delayed under load, and scheduled workflows are disabled automatically after 60 days without repo activity. An external monitor (UptimeRobot, cron-job.org) is more reliable if uptime matters.
 - **Refreshing mid-interview loses the session.** Interview state lives in React state, not the URL, and a half-finished interview stays marked `Incompleted`.
 - **Credits are not refunded** if question generation fails after they've been deducted.
 - **Payments have no webhook.** Credits are granted by the browser callback after checkout, so closing the tab mid-payment can take payment without crediting the account.

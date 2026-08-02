@@ -20,14 +20,16 @@ function Navbar() {
     const handleLogout = async () => {
         try {
             await api.get("/api/auth/logout")
+        } catch (error) {
+            // Signing out must succeed locally even if the request fails,
+            // otherwise the user stays apparently signed in.
+            console.error(error)
+        } finally {
             clearToken()
             dispatch(setUserData(null))
             setShowCreditPopup(false)
             setShowUserPopup(false)
             navigate("/")
-
-        } catch (error) {
-            console.log(error)
         }
     }
   return (

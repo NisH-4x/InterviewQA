@@ -9,6 +9,8 @@ import {
 } from "react-icons/fa";
 import { useState } from 'react';
 import api from '../utils/api';
+import { getErrorMessage } from '../utils/errorMessage';
+import Alert from './Alert';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 function Step1SetUp({ onStart }) {
@@ -24,19 +26,19 @@ function Step1SetUp({ onStart }) {
     const [resumeText, setResumeText] = useState("");
     const [analysisDone, setAnalysisDone] = useState(false);
     const [analyzing, setAnalyzing] = useState(false);
+    const [error, setError] = useState("");
 
 
     const handleUploadResume = async () => {
         if (!resumeFile || analyzing) return;
         setAnalyzing(true)
+        setError("")
 
         const formdata = new FormData()
         formdata.append("resume", resumeFile)
 
         try {
             const result = await api.post("/api/interview/resume", formdata)
-
-            console.log(result.data)
 
             setRole(result.data.role || "");
             setExperience(result.data.experience || "");
@@ -48,16 +50,16 @@ function Step1SetUp({ onStart }) {
             setAnalyzing(false);
 
         } catch (error) {
-            console.log(error)
+            setError(getErrorMessage(error, "We couldn't read that resume. Try a different PDF, or fill the form in manually."))
             setAnalyzing(false);
         }
     }
 
     const handleStart = async () => {
         setLoading(true)
+        setError("")
         try {
            const result = await api.post("/api/interview/generate-questions" , {role, experience, mode , resumeText, projects, skills })
-           console.log(result.data)
            if(userData){
             dispatch(setUserData({...userData , credits:result.data.creditsLeft}))
            }
@@ -65,7 +67,7 @@ function Step1SetUp({ onStart }) {
            onStart(result.data)
 
         } catch (error) {
-            console.log(error)
+            setError(getErrorMessage(error, "We couldn't start the interview. Please try again."))
             setLoading(false)
         }
     }
@@ -248,13 +250,15 @@ function Step1SetUp({ onStart }) {
                         )}
 
 
+                        <Alert message={error} onClose={() => setError("")} />
+
                         <motion.button
                         onClick={handleStart}
                             disabled={!role || !experience || loading}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.95 }}
                             className='w-full disabled:bg-gray-600 bg-green-600 hover:bg-green-700 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md'>
-                            {loading ? "Staring...":"Start Interview"}
+                            {loading ? "Starting...":"Start Interview"}
 
 
                         </motion.button>
