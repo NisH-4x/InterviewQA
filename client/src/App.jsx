@@ -12,6 +12,7 @@ import Pricing from './pages/Pricing'
 import InterviewReport from './pages/InterviewReport'
 import ColdStartNotice from './components/ColdStartNotice'
 import RequireAuth from './components/RequireAuth'
+import ScrollToTop from './components/ScrollToTop'
 
 // How long the session check may take before we explain the delay to the user.
 const SLOW_START_MS = 3500
@@ -46,6 +47,8 @@ function App() {
   },[dispatch])
   return (
     <>
+      <ScrollToTop/>
+
       <Routes>
         <Route path='/' element={<Home/>}/>
         <Route path='/auth' element={<Auth/>}/>

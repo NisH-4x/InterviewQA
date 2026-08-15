@@ -68,7 +68,7 @@ function Navbar() {
 
     return (
         <header className='sticky top-0 z-50 bg-canvas/80 backdrop-blur-md border-b border-line'>
-            <nav className='max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6'>
+            <nav className='max-w-6xl mx-auto px-6 h-header flex items-center justify-between gap-6'>
 
                 <Link to='/' className='flex items-center gap-2.5 shrink-0'>
                     <div className='bg-ink text-white w-8 h-8 rounded-lg flex items-center justify-center'>

@@ -19,9 +19,13 @@ const getAdminApp = () => {
     const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n")
 
     if (!projectId || !clientEmail || !privateKey) {
-        throw new Error(
+        // Tagged so callers can tell "the server has no credentials" apart from
+        // "the browser sent a bad token" — the two need opposite responses.
+        const error = new Error(
             "Firebase Admin is not configured. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY."
         )
+        error.code = "FIREBASE_NOT_CONFIGURED"
+        throw error
     }
 
     adminApp = initializeApp({

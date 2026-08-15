@@ -41,6 +41,16 @@ export const googleAuth = async (req, res) => {
             decoded = await verifyFirebaseToken(idToken)
         } catch (error) {
             console.error("Firebase token verification failed:", error.message)
+
+            // Missing service-account credentials are a server fault. Reporting
+            // it as an invalid token sends the user off to debug their Google
+            // account for a problem only a deploy can fix.
+            if (error.code === "FIREBASE_NOT_CONFIGURED") {
+                return res.status(503).json({
+                    message: "Google sign-in is unavailable right now. Use email and password instead.",
+                })
+            }
+
             return res.status(401).json({ message: "Invalid or expired sign-in token" })
         }
 
