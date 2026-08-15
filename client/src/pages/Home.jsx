@@ -2,17 +2,9 @@ import React from 'react'
 import Navbar from '../components/Navbar'
 import { useSelector } from 'react-redux'
 import { motion } from "motion/react";
-import {
-  BsRobot,
-  BsMic,
-  BsClock,
-  BsBarChart,
-  BsFileEarmarkText
-} from "react-icons/bs";
-import { HiSparkles } from "react-icons/hi";
-import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
-import AuthModel from '../components/AuthModel';
+import { BsRobot, BsMic, BsClock } from "react-icons/bs";
+import { FiArrowRight, FiBarChart2, FiFileText, FiDownload, FiTrendingUp } from "react-icons/fi";
+import { Link, useNavigate } from 'react-router-dom';
 import hrImg from "../assets/HR.png";
 import techImg from "../assets/tech.png";
 import confidenceImg from "../assets/confi.png";
@@ -23,291 +15,261 @@ import pdfImg from "../assets/pdf.png";
 import analyticsImg from "../assets/history.png";
 import Footer from '../components/Footer';
 
+const STEPS = [
+  {
+    icon: <BsRobot size={18} />,
+    title: "Pick your role and experience",
+    desc: "Upload a resume and questions are written around your actual projects, not a generic bank.",
+  },
+  {
+    icon: <BsMic size={18} />,
+    title: "Sit the voice interview",
+    desc: "The AI interviewer asks out loud. Speak your answer or type it — whichever you'd do on the day.",
+  },
+  {
+    icon: <BsClock size={18} />,
+    title: "Get scored while the clock runs",
+    desc: "A timed difficulty ramp, then per-answer scoring on communication, correctness and confidence.",
+  },
+]
+
+const CAPABILITIES = [
+  {
+    image: evalImg,
+    icon: <FiBarChart2 size={16} />,
+    title: "AI answer evaluation",
+    desc: "Every answer scored on communication, correctness and confidence — with the reasoning behind each score.",
+  },
+  {
+    image: resumeImg,
+    icon: <FiFileText size={16} />,
+    title: "Resume-aware questions",
+    desc: "Upload your resume and get project-specific questions an interviewer would actually ask you.",
+  },
+  {
+    image: pdfImg,
+    icon: <FiDownload size={16} />,
+    title: "Downloadable PDF report",
+    desc: "Score breakdown, per-question feedback and written advice you can review offline.",
+  },
+  {
+    image: analyticsImg,
+    icon: <FiTrendingUp size={16} />,
+    title: "History and analytics",
+    desc: "Revisit past interviews with score charts and full feedback to see what's improving.",
+  },
+]
+
+const MODES = [
+  { img: hrImg, title: "HR interview", desc: "Behavioural and communication-based evaluation." },
+  { img: techImg, title: "Technical interview", desc: "Deep technical questioning based on your selected role." },
+  { img: confidenceImg, title: "Confidence scoring", desc: "How clear and assured your answers read to an interviewer." },
+  { img: creditImg, title: "Credits system", desc: "Start with 100 free credits. Each interview costs 50." },
+]
+
+// Shared reveal — small offset, quick, runs once. Restraint reads as premium;
+// long slides on every block read as a template.
+const reveal = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.5 },
+}
 
 function Home() {
   const { userData } = useSelector((state) => state.user)
-  const [showAuth, setShowAuth] = useState(false);
   const navigate = useNavigate()
+
+  // Signed-out visitors go to /auth and come straight back to the interview.
+  const startInterview = () => {
+    if (!userData) {
+      navigate("/auth", { state: { from: { pathname: "/interview" } } })
+      return
+    }
+    navigate("/interview")
+  }
+
   return (
-    <div className='min-h-screen bg-[#f3f3f3] flex flex-col'>
+    <div className='min-h-screen flex flex-col'>
       <Navbar />
 
-      <div className='flex-1 px-6 py-20'>
-        <div className='max-w-6xl mx-auto'>
+      <main className='flex-1'>
 
-          <div className='flex justify-center mb-6'>
-            <div className='bg-gray-100 text-gray-600 text-sm px-4 py-2 rounded-full flex items-center gap-2'>
-              <HiSparkles size={16} className="bg-green-50 text-green-600" />
-              AI Powered Smart Interview Platform
+        {/* Hero */}
+        <section className='max-w-6xl mx-auto px-6 pt-20 pb-24 md:pt-28 md:pb-32 text-center'>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className='inline-flex items-center gap-2 h-7 px-3 rounded-full border border-line bg-surface mb-8'>
+              <span className='w-1.5 h-1.5 rounded-full bg-accent' />
+              <span className='text-xs font-medium text-muted'>AI-powered interview practice</span>
             </div>
 
+            <h1 className='text-[40px] leading-[1.08] md:text-[64px] font-semibold tracking-display max-w-3xl mx-auto'>
+              Practice interviews with
+              <span className='text-accent'> AI intelligence</span>
+            </h1>
 
-          </div>
-          <div className='text-center mb-28'>
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className='text-4xl md:text-6xl font-semibold leading-tight max-w-4xl mx-auto'>
-              Practice Interviews with
-              <span className='relative inline-block'>
-                <span className='bg-green-100 text-green-600 px-5 py-1 rounded-full'>
-                  AI Intelligence
+            <p className='text-muted mt-6 max-w-xl mx-auto text-[17px] leading-relaxed'>
+              Role-based mock interviews with resume-aware questions, a timed
+              difficulty ramp and instant per-answer scoring.
+            </p>
 
-                </span>
-              </span>
+            <div className='flex flex-wrap justify-center gap-3 mt-10'>
+              <button
+                onClick={startInterview}
+                className='group h-11 px-6 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center gap-2'
+              >
+                {userData ? "Start interview" : "Start free"}
+                <FiArrowRight size={15} className='group-hover:translate-x-0.5 transition-transform' />
+              </button>
 
-
-
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8 }}
-              className='text-gray-500 mt-6 max-w-2xl mx-auto text-lg'>
-              Role-based mock interviews with resume-aware questions,
-              a timed difficulty ramp and instant per-answer scoring.
-
-            </motion.p>
-
-            <div className='flex flex-wrap justify-center gap-4 mt-10'>
-              <motion.button
-                onClick={() => {
-                  if (!userData) {
-                    setShowAuth(true)
-                    return;
-                  }
-                  navigate("/interview")
-                }}
-                whileHover={{ opacity: 0.9, scale: 1.03 }}
-                whileTap={{ opacity: 1, scale: 0.98 }}
-                className='bg-black text-white px-10 py-3 rounded-full hover:opacity-90 transition shadow-md'>
-                Start Interview
-
-              </motion.button>
-
-              <motion.button
-                onClick={() => {
-                  if (!userData) {
-                    setShowAuth(true)
-                    return;
-                  }
-                  navigate("/history")
-                }}
-                whileHover={{ opacity: 0.9, scale: 1.03 }}
-                whileTap={{ opacity: 1, scale: 0.98 }}
-                className='border border-gray-300 px-10 py-3 rounded-full hover:bg-gray-100 transition'>
-                View History
-
-              </motion.button>
+              <Link
+                to='/pricing'
+                className='h-11 px-6 bg-surface border border-line hover:border-line-strong text-sm font-medium rounded-lg transition inline-flex items-center'
+              >
+                See pricing
+              </Link>
             </div>
-          </div>
 
-          <div className='flex flex-col md:flex-row justify-center items-center gap-10 mb-28'>
-            {
-              [
-                {
-                  icon: <BsRobot size={24} />,
-                  step: "STEP 1",
-                  title: "Role & Experience Selection",
-                  desc: "Questions are written for your role, experience and resume."
-                },
-                {
-                  icon: <BsMic size={24} />,
-                  step: "STEP 2",
-                  title: "Voice Interview",
-                  desc: "The AI interviewer asks out loud — speak your answer or type it."
-                },
-                {
-                  icon: <BsClock size={24} />,
-                  step: "STEP 3",
-                  title: "Timer Based Simulation",
-                  desc: "Real interview pressure with time tracking."
-                }
-              ].map((item, index) => (
-                <motion.div key={index}
-                  initial={{ opacity: 0, y: 60 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6 + index * 0.2 }}
-                  whileHover={{ rotate: 0, scale: 1.06 }}
+            <p className='text-xs text-faint mt-6'>
+              100 free credits on sign-up · No card required
+            </p>
+          </motion.div>
+        </section>
 
-                  className={`
-        relative bg-white rounded-3xl border-2 border-green-100 
-        hover:border-green-500 p-10 w-80 max-w-[90%] shadow-md hover:shadow-2xl 
-        transition-all duration-300
-        ${index === 0 ? "rotate-[-4deg]" : ""}
-        ${index === 1 ? "rotate-[3deg] md:-mt-6 shadow-xl" : ""}
-        ${index === 2 ? "rotate-[-3deg]" : ""}
-      `}>
+        {/* How it works */}
+        <section className='border-t border-line bg-surface'>
+          <div className='max-w-6xl mx-auto px-6 py-20 md:py-24'>
+            <motion.div {...reveal} className='mb-14'>
+              <p className='eyebrow mb-3'>How it works</p>
+              <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
+                Three steps from cold to interview-ready
+              </h2>
+            </motion.div>
 
-                  <div className='absolute -top-8 left-1/2 -translate-x-1/2 bg-white border-2 border-green-500 text-green-600 w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg'>
-                    {item.icon}</div>
-                  <div className='pt-10 text-center'>
-                    <div className='text-xs text-green-600 font-semibold mb-2 tracking-wider'>{item.step}</div>
-                    <h3 className='font-semibold mb-3 text-lg'>{item.title}</h3>
-                    <p className='text-sm text-gray-500 leading-relaxed'>{item.desc}</p>
+            <div className='grid md:grid-cols-3 gap-px bg-line border border-line rounded-2xl overflow-hidden'>
+              {STEPS.map((step, index) => (
+                <motion.div
+                  key={step.title}
+                  {...reveal}
+                  transition={{ duration: 0.5, delay: index * 0.08 }}
+                  className='bg-surface p-8'
+                >
+                  <div className='flex items-center gap-3 mb-5'>
+                    <span className='w-9 h-9 rounded-lg bg-accent-soft text-accent flex items-center justify-center'>
+                      {step.icon}
+                    </span>
+                    <span className='text-xs font-medium text-faint tabular-nums'>
+                      0{index + 1}
+                    </span>
                   </div>
 
-
+                  <h3 className='font-semibold mb-2.5'>{step.title}</h3>
+                  <p className='text-sm text-muted leading-relaxed'>{step.desc}</p>
                 </motion.div>
-              ))
-            }
-          </div>
-
-
-          <div className='mb-32'>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className='text-4xl font-semibold text-center mb-16'>
-              Advanced AI{" "}
-              <span className="text-green-600">Capabilities</span>
-
-            </motion.h2>
-
-            <div className='grid md:grid-cols-2 gap-10'>
-              {
-                [
-                  {
-                    image: evalImg,
-                    icon: <BsBarChart size={20} />,
-                    title: "AI Answer Evaluation",
-                    desc: "Every answer scored on communication, correctness and confidence."
-                  },
-                  {
-                    image: resumeImg,
-                    icon: <BsFileEarmarkText size={20} />,
-                    title: "Resume Based Interview",
-                    desc: "Project-specific questions based on uploaded resume."
-                  },
-                  {
-                    image: pdfImg,
-                    icon: <BsFileEarmarkText size={20} />,
-                    title: "Downloadable PDF Report",
-                    desc: "Score breakdown, per-question feedback and written advice."
-                  },
-                  {
-                    image: analyticsImg,
-                    icon: <BsBarChart size={20} />,
-                    title: "History & Analytics",
-                    desc: "Revisit past interviews with score charts and full feedback."
-                  }
-                ].map((item, index) => (
-                  <motion.div key={index}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                    whileHover={{ scale: 1.02 }}
-                    className='bg-white border border-gray-200 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all'>
-                    <div className='flex flex-col md:flex-row items-center gap-8'>
-                      <div className='w-full md:w-1/2 flex justify-center'>
-                        <img src={item.image} alt={item.title} className='w-full h-auto object-contain max-h-64' />
-                      </div>
-
-                      <div className='w-full md:w-1/2'>
-                        <div className='bg-green-50 text-green-600 w-12 h-12 rounded-xl flex items-center justify-center mb-6'>
-                          {item.icon}
-                        </div>
-                        <h3 className='font-semibold mb-3 text-xl'>{item.title}</h3>
-                        <p className='text-gray-500 text-sm leading-relaxed'>{item.desc}</p>
-                      </div>
-
-                    </div>
-
-
-                  </motion.div>
-                ))
-              }
+              ))}
             </div>
-
-
           </div>
+        </section>
 
-          <div className='mb-32'>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className='text-4xl font-semibold text-center mb-16'>
-              Multiple Interview{" "}
-              <span className="text-green-600">Modes</span>
+        {/* Capabilities */}
+        <section className='max-w-6xl mx-auto px-6 py-20 md:py-24'>
+          <motion.div {...reveal} className='mb-14'>
+            <p className='eyebrow mb-3'>Capabilities</p>
+            <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
+              Feedback specific enough to act on
+            </h2>
+          </motion.div>
 
-            </motion.h2>
+          <div className='grid md:grid-cols-2 gap-5'>
+            {CAPABILITIES.map((item, index) => (
+              <motion.div
+                key={item.title}
+                {...reveal}
+                transition={{ duration: 0.5, delay: (index % 2) * 0.08 }}
+                className='bg-surface border border-line hover:border-line-strong rounded-2xl p-8 transition-colors'
+              >
+                <div className='bg-raised rounded-xl p-6 mb-7 flex justify-center'>
+                  <img
+                    src={item.image}
+                    alt=''
+                    className='w-full h-auto object-contain max-h-44'
+                  />
+                </div>
 
-            <div className='grid md:grid-cols-2 gap-10'>
-              {
-                [
-                  {
-                    img: hrImg,
-                    title: "HR Interview Mode",
-                    desc: "Behavioral and communication based evaluation."
-                  },
-                  {
-                    img: techImg,
-                    title: "Technical Mode",
-                    desc: "Deep technical questioning based on selected role."
-                  },
+                <span className='w-9 h-9 rounded-lg bg-accent-soft text-accent flex items-center justify-center mb-4'>
+                  {item.icon}
+                </span>
+                <h3 className='font-semibold mb-2'>{item.title}</h3>
+                <p className='text-sm text-muted leading-relaxed'>{item.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </section>
 
-                  {
-                    img: confidenceImg,
-                    title: "Confidence Scoring",
-                    desc: "How clear and assured your answers read to the interviewer."
-                  },
-                  {
-                    img: creditImg,
-                    title: "Credits System",
-                    desc: "Start with 100 free credits. Each interview costs 50."
-                  }
-                ].map((mode, index) => (
-                  <motion.div key={index}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                    whileHover={{ y: -6 }}
-                    className="bg-white border border-gray-200 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all">
+        {/* Modes */}
+        <section className='border-t border-line bg-surface'>
+          <div className='max-w-6xl mx-auto px-6 py-20 md:py-24'>
+            <motion.div {...reveal} className='mb-14'>
+              <p className='eyebrow mb-3'>Interview modes</p>
+              <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
+                Practise the interview you're actually sitting
+              </h2>
+            </motion.div>
 
-                    <div className='flex items-center justify-between gap-6'>
-                      <div className="w-1/2">
-                        <h3 className="font-semibold text-xl mb-3">
-                          {mode.title}
-                        </h3>
+            <div className='grid sm:grid-cols-2 gap-5'>
+              {MODES.map((mode, index) => (
+                <motion.div
+                  key={mode.title}
+                  {...reveal}
+                  transition={{ duration: 0.5, delay: (index % 2) * 0.08 }}
+                  className='border border-line hover:border-line-strong rounded-2xl p-7 flex items-center justify-between gap-6 transition-colors'
+                >
+                  <div>
+                    <h3 className='font-semibold mb-2'>{mode.title}</h3>
+                    <p className='text-sm text-muted leading-relaxed'>{mode.desc}</p>
+                  </div>
 
-                        <p className="text-gray-500 text-sm leading-relaxed">
-                          {mode.desc}
-                        </p>
-                      </div>
-
-                      {/* RIGHT IMAGE */}
-                      <div className="w-1/2 flex justify-end">
-                        <img
-                          src={mode.img}
-                          alt={mode.title}
-                          className="w-28 h-28 object-contain"
-                        />
-                      </div>
-
-
-
-                    </div>
-
-
-                  </motion.div>
-                ))
-              }
+                  <img
+                    src={mode.img}
+                    alt=''
+                    className='w-20 h-20 object-contain shrink-0'
+                  />
+                </motion.div>
+              ))}
             </div>
-
-
           </div>
+        </section>
 
-        </div>
-      </div>
+        {/* Closing CTA */}
+        <section className='max-w-6xl mx-auto px-6 py-20 md:py-28'>
+          <motion.div
+            {...reveal}
+            className='bg-ink text-white rounded-3xl px-8 py-16 md:py-20 text-center'
+          >
+            <h2 className='text-[28px] md:text-[40px] font-semibold tracking-display max-w-xl mx-auto leading-[1.15]'>
+              Your next interview shouldn't be your first attempt
+            </h2>
+            <p className='text-white/60 mt-5 max-w-md mx-auto text-[15px]'>
+              Start with 100 free credits — enough for two full interviews with
+              scoring and a report.
+            </p>
 
-      {showAuth && <AuthModel onClose={() => setShowAuth(false)} />}
+            <button
+              onClick={startInterview}
+              className='group h-11 px-6 bg-white text-ink text-sm font-medium rounded-lg hover:bg-white/90 transition inline-flex items-center gap-2 mt-9'
+            >
+              {userData ? "Start interview" : "Start free"}
+              <FiArrowRight size={15} className='group-hover:translate-x-0.5 transition-transform' />
+            </button>
+          </motion.div>
+        </section>
+      </main>
 
-        <Footer/>
-
+      <Footer />
     </div>
   )
 }

@@ -11,6 +11,7 @@ import InterviewHistory from './pages/InterviewHistory'
 import Pricing from './pages/Pricing'
 import InterviewReport from './pages/InterviewReport'
 import ColdStartNotice from './components/ColdStartNotice'
+import RequireAuth from './components/RequireAuth'
 
 // How long the session check may take before we explain the delay to the user.
 const SLOW_START_MS = 3500
@@ -48,10 +49,13 @@ function App() {
       <Routes>
         <Route path='/' element={<Home/>}/>
         <Route path='/auth' element={<Auth/>}/>
-        <Route path='/interview' element={<InterviewPage/>}/>
-        <Route path='/history' element={<InterviewHistory/>}/>
         <Route path='/pricing' element={<Pricing/>}/>
-        <Route path='/report/:id' element={<InterviewReport/>}/>
+
+        {/* Everything below needs a session; RequireAuth sends signed-out
+            visitors to /auth and returns them here afterwards. */}
+        <Route path='/interview' element={<RequireAuth><InterviewPage/></RequireAuth>}/>
+        <Route path='/history' element={<RequireAuth><InterviewHistory/></RequireAuth>}/>
+        <Route path='/report/:id' element={<RequireAuth><InterviewReport/></RequireAuth>}/>
       </Routes>
 
       {sessionLoading && isSlow && <ColdStartNotice/>}
