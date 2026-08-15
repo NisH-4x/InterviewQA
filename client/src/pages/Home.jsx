@@ -90,7 +90,15 @@ function Home() {
   }
 
   return (
-    <div className='min-h-screen flex flex-col'>
+    <div className='min-h-screen flex flex-col relative'>
+
+      {/* Decorative only — a fixed-height band behind the hero, faded out by
+          the radial mask so the grid never reaches the sections below. */}
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-x-0 top-0 h-[900px] -z-10 bg-grid bg-grid-fade'
+      />
+
       <Navbar />
 
       <main className='flex-1'>
@@ -141,7 +149,7 @@ function Home() {
         </section>
 
         {/* How it works */}
-        <section className='border-t border-line bg-surface'>
+        <section>
           <div className='max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-24'>
             <motion.div {...reveal} className='mb-14'>
               <p className='eyebrow mb-3'>How it works</p>
@@ -211,7 +219,7 @@ function Home() {
         </section>
 
         {/* Modes */}
-        <section className='border-t border-line bg-surface'>
+        <section>
           <div className='max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-24'>
             <motion.div {...reveal} className='mb-14'>
               <p className='eyebrow mb-3'>Interview modes</p>
@@ -226,7 +234,7 @@ function Home() {
                   key={mode.title}
                   {...reveal}
                   transition={{ duration: 0.5, delay: (index % 2) * 0.08 }}
-                  className='border border-line hover:border-line-strong rounded-2xl p-7 flex items-center justify-between gap-6 transition-colors'
+                  className='bg-surface border border-line hover:border-line-strong rounded-2xl p-7 flex items-center justify-between gap-6 transition-colors'
                 >
                   <div>
                     <h3 className='font-semibold mb-2'>{mode.title}</h3>

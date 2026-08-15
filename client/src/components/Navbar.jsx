@@ -80,30 +80,38 @@ function Navbar() {
         navigate("/auth", { state: { from: location } })
     }
 
-    const linkClass = ({ isActive }) => `px-3.5 py-2 text-sm rounded-lg transition ${
-        isActive ? "text-ink font-medium bg-raised" : "text-muted hover:text-ink"
-    }`
-
     return (
-        <header className='sticky top-0 z-50 bg-canvas/80 backdrop-blur-md border-b border-line'>
-            <nav className='max-w-6xl mx-auto px-4 sm:px-6 h-header flex items-center justify-between gap-3'>
+        // Transparent wrapper: the page background (and its grid) runs straight
+        // underneath, so the pill reads as floating rather than as a bar.
+        <header className='sticky top-0 z-50 pt-4 px-4'>
+            <nav className='max-w-5xl mx-auto h-16 pl-5 pr-3 flex items-center justify-between gap-3 bg-surface/90 backdrop-blur-md border border-line rounded-2xl shadow-sm shadow-black/[0.03]'>
 
-                <Link to='/' className='flex items-center gap-2.5 shrink-0'>
-                    <div className='bg-ink text-white w-8 h-8 rounded-lg flex items-center justify-center'>
-                        <BsRobot size={16} />
+                <div className='flex items-center gap-5 min-w-0'>
+                    <Link to='/' className='flex items-center gap-2.5 shrink-0'>
+                        <div className='bg-ink text-white w-8 h-8 rounded-lg flex items-center justify-center'>
+                            <BsRobot size={16} />
+                        </div>
+                        <span className='font-semibold tracking-display'>Intervexa</span>
+                    </Link>
+
+                    <span className='hidden md:block w-px h-6 bg-line' />
+
+                    <div className='hidden md:flex items-center gap-1'>
+                        {NAV_LINKS.map((link) => (
+                            <NavLink
+                                key={link.to}
+                                to={link.to}
+                                className={({ isActive }) => `px-3 py-2 text-sm rounded-lg transition ${
+                                    isActive ? "text-ink font-medium" : "text-muted hover:text-ink"
+                                }`}
+                            >
+                                {link.label}
+                            </NavLink>
+                        ))}
                     </div>
-                    <span className='font-semibold tracking-display'>Intervexa</span>
-                </Link>
-
-                <div className='hidden md:flex items-center gap-1'>
-                    {NAV_LINKS.map((link) => (
-                        <NavLink key={link.to} to={link.to} className={linkClass}>
-                            {link.label}
-                        </NavLink>
-                    ))}
                 </div>
 
-                <div className='flex items-center gap-2 sm:gap-3'>
+                <div className='flex items-center gap-2 shrink-0'>
                     {userData ? (
                         <>
                             <Link
@@ -172,20 +180,12 @@ function Navbar() {
                             </div>
                         </>
                     ) : (
-                        <>
-                            <button
-                                onClick={goToAuth}
-                                className='hidden sm:block px-3.5 py-2 text-sm text-muted hover:text-ink transition'
-                            >
-                                Sign in
-                            </button>
-                            <button
-                                onClick={goToAuth}
-                                className='hidden md:block h-9 px-4 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition'
-                            >
-                                Get started
-                            </button>
-                        </>
+                        <button
+                            onClick={goToAuth}
+                            className='hidden md:block h-10 px-5 bg-ink text-white text-sm font-medium rounded-xl hover:bg-ink/90 transition'
+                        >
+                            Login / Sign up
+                        </button>
                     )}
 
                     {/* Mobile trigger. Below md the links above are hidden, so
@@ -194,58 +194,57 @@ function Navbar() {
                         onClick={() => setMobileOpen((open) => !open)}
                         aria-label={mobileOpen ? "Close menu" : "Open menu"}
                         aria-expanded={mobileOpen}
-                        className='md:hidden w-9 h-9 -mr-1 rounded-lg hover:bg-raised transition flex items-center justify-center'
+                        className='md:hidden w-10 h-10 rounded-lg hover:bg-raised transition flex items-center justify-center'
                     >
                         {mobileOpen ? <FiX size={20} /> : <FiMenu size={20} />}
                     </button>
                 </div>
             </nav>
 
-            {/* Mobile sheet */}
+            {/* Mobile sheet. Fixed and full-bleed below the header so no page
+                content shows through behind it. */}
             {mobileOpen && (
                 <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.16 }}
-                    className='md:hidden border-t border-line bg-canvas h-[calc(100dvh-var(--spacing-header))] overflow-y-auto'
+                    className='md:hidden fixed left-0 right-0 bottom-0 top-[var(--spacing-header)] bg-canvas overflow-y-auto'
                 >
-                    <div className='px-4 py-4 space-y-1'>
+                    <div className='px-6 py-6 space-y-1'>
                         {NAV_LINKS.map((link) => (
                             <NavLink
                                 key={link.to}
                                 to={link.to}
-                                className={({ isActive }) => `block px-3 py-2.5 text-sm rounded-lg transition ${
-                                    isActive ? "text-ink font-medium bg-raised" : "text-muted"
+                                className={({ isActive }) => `block px-1 py-3 text-[15px] transition ${
+                                    isActive ? "text-ink font-medium" : "text-muted"
                                 }`}
                             >
                                 {link.label}
                             </NavLink>
                         ))}
 
-                        <div>
-                            {userData ? (
-                                <>
-                                    <Link to='/profile' className='block px-3 py-2.5 text-sm rounded-lg text-muted'>
-                                        Profile
-                                    </Link>
+                        {userData ? (
+                            <>
+                                <Link to='/profile' className='block px-1 py-3 text-[15px] text-muted'>
+                                    Profile
+                                </Link>
 
-                                    <button
-                                        onClick={handleLogout}
-                                        className='w-full text-left px-3 py-2.5 text-sm rounded-lg text-red-600 flex items-center gap-2'
-                                    >
-                                        <HiOutlineLogout size={15} />
-                                        Sign out
-                                    </button>
-                                </>
-                            ) : (
                                 <button
-                                    onClick={goToAuth}
-                                    className='w-full h-11 bg-ink text-white text-sm font-medium rounded-lg'
+                                    onClick={handleLogout}
+                                    className='w-full text-left px-1 py-3 text-[15px] text-red-600 flex items-center gap-2'
                                 >
-                                    Sign in / Get started
+                                    <HiOutlineLogout size={16} />
+                                    Sign out
                                 </button>
-                            )}
-                        </div>
+                            </>
+                        ) : (
+                            <button
+                                onClick={goToAuth}
+                                className='w-full h-11 mt-3 bg-ink text-white text-sm font-medium rounded-xl'
+                            >
+                                Login / Sign up
+                            </button>
+                        )}
                     </div>
                 </motion.div>
             )}

@@ -34,7 +34,7 @@ function InterviewHistory() {
         <>
             <Navbar/>
 
-            <div className='min-h-below-header bg-linear-to-br from-gray-50 to-emerald-50 py-10' >
+            <div className='min-h-below-header py-10' >
                 <div className='max-w-5xl mx-auto px-4 sm:px-6'>
 
                 {/* No back button — the header handles navigation now. */}
