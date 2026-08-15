@@ -1,4 +1,4 @@
-# InterviewIQ.AI
+# Intervexa
 
 An AI-powered mock interview platform. Upload your resume, pick a role, and sit through a timed voice interview with an AI interviewer that asks role-specific questions, scores every answer on confidence, communication and correctness, and hands you a downloadable performance report.
 

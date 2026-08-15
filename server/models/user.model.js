@@ -19,6 +19,13 @@ const userSchema = new mongoose.Schema({
     credits:{
         type:Number,
         default:100
+    },
+    // A small square JPEG stored as a data URL. The browser downscales to
+    // 512x512 before upload, so this stays well under the 16MB BSON document
+    // limit — see MAX_AVATAR_BYTES in user.controller.js for the hard cap.
+    avatar:{
+        type:String,
+        default:""
     }
 
 }, {timestamps:true})

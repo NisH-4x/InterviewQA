@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom'
 import api from '../utils/api';
 import { getErrorMessage } from '../utils/errorMessage';
 import Alert from '../components/Alert';
+import Navbar from '../components/Navbar';
 import Step3Report from '../components/Step3Report';
+
 function InterviewReport() {
   const {id} = useParams()
   const navigate = useNavigate()
@@ -27,34 +29,30 @@ function InterviewReport() {
     fetchReport()
   },[id])
 
+  // The header renders in every state, so the page never appears chromeless
+  // while loading or after a failure.
+  return (
+    <>
+      <Navbar/>
 
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-6">
-        <div className="w-full max-w-md space-y-4">
-          <Alert message={error} />
-          <button
-            onClick={() => navigate("/history")}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold transition"
-          >
-            Back to history
-          </button>
+      {error ? (
+        <div className='min-h-below-header flex items-center justify-center px-6'>
+          <div className='w-full max-w-sm text-center'>
+            <Alert message={error} className='text-left mb-5' />
+
+            <button
+              onClick={() => navigate("/history")}
+              className='h-11 px-5 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition'
+            >
+              Back to history
+            </button>
+          </div>
         </div>
-      </div>
-    );
-  }
-
-    if (!report) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500 text-lg">
-          Loading Report...
-        </p>
-      </div>
-    );
-  }
-
-  return <Step3Report report={report}/>
+      ) : (
+        <Step3Report report={report}/>
+      )}
+    </>
+  )
 }
 
 export default InterviewReport

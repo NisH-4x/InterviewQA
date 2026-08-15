@@ -1,4 +1,4 @@
-# InterviewIQ — Codebase Analysis
+# Intervexa — Codebase Analysis
 
 Analyzed 2026-07-28 at commit `de18c9d`. Monorepo with two independent packages: `client/` (Vite React SPA) and `server/` (Express API). No root `package.json`, no workspace tooling, no root README.
 

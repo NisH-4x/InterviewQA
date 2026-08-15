@@ -125,7 +125,7 @@ function Pricing() {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: result.data.amount,
         currency: "INR",
-        name: "InterviewIQ.AI",
+        name: "Intervexa",
         description: `${plan.name} - ${credits} Credits`,
         order_id: result.data.id,
 
@@ -171,17 +171,17 @@ function Pricing() {
       <Navbar />
 
       <main className='flex-1'>
-        <section className='max-w-6xl mx-auto px-6 pt-20 pb-16 text-center'>
+        <section className='max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-12 sm:pb-16 text-center'>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
             <p className='eyebrow mb-4'>Pricing</p>
-            <h1 className='text-[36px] md:text-[52px] font-semibold tracking-display leading-[1.1]'>
+            <h1 className='text-[28px] sm:text-[36px] md:text-[52px] font-semibold tracking-display leading-[1.1]'>
               Pay for interviews, not a subscription
             </h1>
-            <p className='text-muted mt-5 max-w-lg mx-auto text-[17px] leading-relaxed'>
+            <p className='text-muted mt-4 sm:mt-5 max-w-lg mx-auto text-[15px] sm:text-[17px] leading-relaxed'>
               Every plan includes every feature. The only thing that changes is
               how many interviews you get.
             </p>
@@ -196,13 +196,13 @@ function Pricing() {
           </motion.div>
         </section>
 
-        <div className='max-w-6xl mx-auto px-6 space-y-3 mb-8'>
+        <div className='max-w-6xl mx-auto px-4 sm:px-6 space-y-3 mb-8'>
           <Alert message={error} onClose={() => setError("")} />
           <Alert message={success} variant='success' />
         </div>
 
         {/* Plans */}
-        <section className='max-w-5xl mx-auto px-6 pb-20'>
+        <section className='max-w-5xl mx-auto px-4 sm:px-6 pb-20'>
           <div className='grid md:grid-cols-3 gap-5 items-start'>
             {PLANS.map((plan, index) => {
               // Prefer the server's authoritative price and credits when loaded.
@@ -218,7 +218,7 @@ function Pricing() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.08 }}
-                  className={`relative rounded-2xl p-7 flex flex-col ${
+                  className={`relative rounded-2xl p-6 sm:p-7 flex flex-col ${
                     featured
                       ? "bg-ink text-white md:-mt-4 md:pb-11 shadow-xl shadow-black/10"
                       : "bg-surface border border-line"
@@ -305,7 +305,7 @@ function Pricing() {
 
         {/* FAQ */}
         <section className='border-t border-line bg-surface'>
-          <div className='max-w-3xl mx-auto px-6 py-20'>
+          <div className='max-w-3xl mx-auto px-4 sm:px-6 py-20'>
             <p className='eyebrow mb-3'>Questions</p>
             <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display mb-12'>
               Before you buy

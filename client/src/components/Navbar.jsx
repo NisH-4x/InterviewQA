@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { motion } from "motion/react"
 import { BsRobot } from "react-icons/bs";
 import { HiOutlineLogout } from "react-icons/hi";
-import { FiChevronDown } from "react-icons/fi";
+import { FiChevronDown, FiMenu, FiX } from "react-icons/fi";
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import api, { clearToken } from '../utils/api';
 import { setUserData } from '../redux/userSlice';
@@ -17,6 +17,7 @@ const NAV_LINKS = [
 function Navbar() {
     const { userData } = useSelector((state) => state.user)
     const [menuOpen, setMenuOpen] = useState(false)
+    const [mobileOpen, setMobileOpen] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
     const dispatch = useDispatch()
@@ -45,8 +46,17 @@ function Navbar() {
         }
     }, [menuOpen])
 
-    // Route changes should never leave the menu hanging open.
-    useEffect(() => setMenuOpen(false), [location.pathname])
+    // The mobile sheet covers the page, so it must not survive a route change.
+    useEffect(() => {
+        setMenuOpen(false)
+        setMobileOpen(false)
+    }, [location.pathname])
+
+    // Stop the page scrolling underneath the open mobile sheet.
+    useEffect(() => {
+        document.body.style.overflow = mobileOpen ? "hidden" : ""
+        return () => { document.body.style.overflow = "" }
+    }, [mobileOpen])
 
     const handleLogout = async () => {
         try {
@@ -59,41 +69,41 @@ function Navbar() {
             clearToken()
             dispatch(setUserData(null))
             setMenuOpen(false)
+            setMobileOpen(false)
             navigate("/")
         }
     }
 
     // Send the user back where they were once they finish signing in.
-    const goToAuth = () => navigate("/auth", { state: { from: location } })
+    const goToAuth = () => {
+        setMobileOpen(false)
+        navigate("/auth", { state: { from: location } })
+    }
+
+    const linkClass = ({ isActive }) => `px-3.5 py-2 text-sm rounded-lg transition ${
+        isActive ? "text-ink font-medium bg-raised" : "text-muted hover:text-ink"
+    }`
 
     return (
         <header className='sticky top-0 z-50 bg-canvas/80 backdrop-blur-md border-b border-line'>
-            <nav className='max-w-6xl mx-auto px-6 h-header flex items-center justify-between gap-6'>
+            <nav className='max-w-6xl mx-auto px-4 sm:px-6 h-header flex items-center justify-between gap-3'>
 
                 <Link to='/' className='flex items-center gap-2.5 shrink-0'>
                     <div className='bg-ink text-white w-8 h-8 rounded-lg flex items-center justify-center'>
                         <BsRobot size={16} />
                     </div>
-                    <span className='font-semibold tracking-display'>InterviewIQ</span>
+                    <span className='font-semibold tracking-display'>Intervexa</span>
                 </Link>
 
                 <div className='hidden md:flex items-center gap-1'>
                     {NAV_LINKS.map((link) => (
-                        <NavLink
-                            key={link.to}
-                            to={link.to}
-                            className={({ isActive }) => `px-3.5 py-2 text-sm rounded-lg transition ${
-                                isActive
-                                    ? "text-ink font-medium bg-raised"
-                                    : "text-muted hover:text-ink"
-                            }`}
-                        >
+                        <NavLink key={link.to} to={link.to} className={linkClass}>
                             {link.label}
                         </NavLink>
                     ))}
                 </div>
 
-                <div className='flex items-center gap-3'>
+                <div className='flex items-center gap-2 sm:gap-3'>
                     {userData ? (
                         <>
                             <Link
@@ -106,15 +116,17 @@ function Navbar() {
                                 <span className='text-muted'>credits</span>
                             </Link>
 
-                            <div className='relative' ref={menuRef}>
+                            <div className='relative hidden md:block' ref={menuRef}>
                                 <button
                                     onClick={() => setMenuOpen((open) => !open)}
                                     aria-haspopup='menu'
                                     aria-expanded={menuOpen}
                                     className='flex items-center gap-1.5 pl-1 pr-2 h-9 rounded-lg hover:bg-raised transition'
                                 >
-                                    <span className='w-7 h-7 bg-ink text-white rounded-md flex items-center justify-center text-xs font-semibold'>
-                                        {userData.name?.slice(0, 1).toUpperCase()}
+                                    <span className='w-7 h-7 bg-ink text-white rounded-md overflow-hidden flex items-center justify-center text-xs font-semibold'>
+                                        {userData.avatar
+                                            ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
+                                            : userData.name?.slice(0, 1).toUpperCase()}
                                     </span>
                                     <FiChevronDown size={14} className='text-muted' />
                                 </button>
@@ -127,24 +139,24 @@ function Navbar() {
                                         role='menu'
                                         className='absolute right-0 mt-2 w-56 bg-surface border border-line rounded-xl shadow-lg shadow-black/5 p-1.5'
                                     >
-                                        <div className='px-2.5 py-2 border-b border-line mb-1.5'>
-                                            <p className='text-sm font-medium truncate'>{userData.name}</p>
-                                            <p className='text-xs text-muted truncate'>{userData.email}</p>
+                                        <div className='px-2.5 py-2 border-b border-line mb-1.5 flex items-center gap-2.5'>
+                                            <span className='w-8 h-8 bg-ink text-white rounded-lg overflow-hidden flex items-center justify-center text-xs font-semibold shrink-0'>
+                                                {userData.avatar
+                                                    ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
+                                                    : userData.name?.slice(0, 1).toUpperCase()}
+                                            </span>
+
+                                            <div className='min-w-0'>
+                                                <p className='text-sm font-medium truncate'>{userData.name}</p>
+                                                <p className='text-xs text-muted truncate'>{userData.email}</p>
+                                            </div>
                                         </div>
 
-                                        <Link
-                                            to='/history'
-                                            role='menuitem'
-                                            className='block px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition'
-                                        >
-                                            Interview history
+                                        <Link to='/profile' role='menuitem' className='block px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition'>
+                                            Profile
                                         </Link>
-                                        <Link
-                                            to='/pricing'
-                                            role='menuitem'
-                                            className='block px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition sm:hidden'
-                                        >
-                                            {userData.credits ?? 0} credits · Buy more
+                                        <Link to='/history' role='menuitem' className='block px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition'>
+                                            Interview history
                                         </Link>
 
                                         <button
@@ -169,14 +181,74 @@ function Navbar() {
                             </button>
                             <button
                                 onClick={goToAuth}
-                                className='h-9 px-4 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition'
+                                className='hidden md:block h-9 px-4 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition'
                             >
                                 Get started
                             </button>
                         </>
                     )}
+
+                    {/* Mobile trigger. Below md the links above are hidden, so
+                        without this there is no way to navigate on a phone. */}
+                    <button
+                        onClick={() => setMobileOpen((open) => !open)}
+                        aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                        aria-expanded={mobileOpen}
+                        className='md:hidden w-9 h-9 -mr-1 rounded-lg hover:bg-raised transition flex items-center justify-center'
+                    >
+                        {mobileOpen ? <FiX size={20} /> : <FiMenu size={20} />}
+                    </button>
                 </div>
             </nav>
+
+            {/* Mobile sheet */}
+            {mobileOpen && (
+                <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className='md:hidden border-t border-line bg-canvas h-[calc(100dvh-var(--spacing-header))] overflow-y-auto'
+                >
+                    <div className='px-4 py-4 space-y-1'>
+                        {NAV_LINKS.map((link) => (
+                            <NavLink
+                                key={link.to}
+                                to={link.to}
+                                className={({ isActive }) => `block px-3 py-2.5 text-sm rounded-lg transition ${
+                                    isActive ? "text-ink font-medium bg-raised" : "text-muted"
+                                }`}
+                            >
+                                {link.label}
+                            </NavLink>
+                        ))}
+
+                        <div>
+                            {userData ? (
+                                <>
+                                    <Link to='/profile' className='block px-3 py-2.5 text-sm rounded-lg text-muted'>
+                                        Profile
+                                    </Link>
+
+                                    <button
+                                        onClick={handleLogout}
+                                        className='w-full text-left px-3 py-2.5 text-sm rounded-lg text-red-600 flex items-center gap-2'
+                                    >
+                                        <HiOutlineLogout size={15} />
+                                        Sign out
+                                    </button>
+                                </>
+                            ) : (
+                                <button
+                                    onClick={goToAuth}
+                                    className='w-full h-11 bg-ink text-white text-sm font-medium rounded-lg'
+                                >
+                                    Sign in / Get started
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </motion.div>
+            )}
         </header>
     )
 }

@@ -11,14 +11,14 @@ const LINKS = [
 function Footer() {
   return (
     <footer className='border-t border-line'>
-      <div className='max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-8'>
+      <div className='max-w-6xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-8'>
 
         <div className='max-w-sm'>
           <Link to='/' className='flex items-center gap-2.5 mb-3'>
             <div className='bg-ink text-white w-7 h-7 rounded-lg flex items-center justify-center'>
               <BsRobot size={14} />
             </div>
-            <span className='font-semibold tracking-display text-sm'>InterviewIQ</span>
+            <span className='font-semibold tracking-display text-sm'>Intervexa</span>
           </Link>
 
           <p className='text-sm text-muted leading-relaxed'>
@@ -41,9 +41,9 @@ function Footer() {
       </div>
 
       <div className='border-t border-line'>
-        <div className='max-w-6xl mx-auto px-6 py-5'>
+        <div className='max-w-6xl mx-auto px-4 sm:px-6 py-5'>
           <p className='text-xs text-faint'>
-            © {new Date().getFullYear()} InterviewIQ.AI
+            © {new Date().getFullYear()} Intervexa
           </p>
         </div>
       </div>

@@ -96,7 +96,7 @@ function Home() {
       <main className='flex-1'>
 
         {/* Hero */}
-        <section className='max-w-6xl mx-auto px-6 pt-20 pb-24 md:pt-28 md:pb-32 text-center'>
+        <section className='max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-24 md:pt-28 md:pb-32 text-center'>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -107,12 +107,12 @@ function Home() {
               <span className='text-xs font-medium text-muted'>AI-powered interview practice</span>
             </div>
 
-            <h1 className='text-[40px] leading-[1.08] md:text-[64px] font-semibold tracking-display max-w-3xl mx-auto'>
+            <h1 className='text-[32px] sm:text-[44px] leading-[1.1] md:text-[64px] md:leading-[1.08] font-semibold tracking-display max-w-3xl mx-auto'>
               Practice interviews with
               <span className='text-accent'> AI intelligence</span>
             </h1>
 
-            <p className='text-muted mt-6 max-w-xl mx-auto text-[17px] leading-relaxed'>
+            <p className='text-muted mt-5 sm:mt-6 max-w-xl mx-auto text-[15px] sm:text-[17px] leading-relaxed'>
               Role-based mock interviews with resume-aware questions, a timed
               difficulty ramp and instant per-answer scoring.
             </p>
@@ -142,10 +142,10 @@ function Home() {
 
         {/* How it works */}
         <section className='border-t border-line bg-surface'>
-          <div className='max-w-6xl mx-auto px-6 py-20 md:py-24'>
+          <div className='max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-24'>
             <motion.div {...reveal} className='mb-14'>
               <p className='eyebrow mb-3'>How it works</p>
-              <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
+              <h2 className='text-[24px] sm:text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
                 Three steps from cold to interview-ready
               </h2>
             </motion.div>
@@ -176,10 +176,10 @@ function Home() {
         </section>
 
         {/* Capabilities */}
-        <section className='max-w-6xl mx-auto px-6 py-20 md:py-24'>
+        <section className='max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-24'>
           <motion.div {...reveal} className='mb-14'>
             <p className='eyebrow mb-3'>Capabilities</p>
-            <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
+            <h2 className='text-[24px] sm:text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
               Feedback specific enough to act on
             </h2>
           </motion.div>
@@ -212,10 +212,10 @@ function Home() {
 
         {/* Modes */}
         <section className='border-t border-line bg-surface'>
-          <div className='max-w-6xl mx-auto px-6 py-20 md:py-24'>
+          <div className='max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-24'>
             <motion.div {...reveal} className='mb-14'>
               <p className='eyebrow mb-3'>Interview modes</p>
-              <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
+              <h2 className='text-[24px] sm:text-[28px] md:text-[36px] font-semibold tracking-display max-w-lg'>
                 Practise the interview you're actually sitting
               </h2>
             </motion.div>
@@ -245,12 +245,12 @@ function Home() {
         </section>
 
         {/* Closing CTA */}
-        <section className='max-w-6xl mx-auto px-6 py-20 md:py-28'>
+        <section className='max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-28'>
           <motion.div
             {...reveal}
             className='bg-ink text-white rounded-3xl px-8 py-16 md:py-20 text-center'
           >
-            <h2 className='text-[28px] md:text-[40px] font-semibold tracking-display max-w-xl mx-auto leading-[1.15]'>
+            <h2 className='text-[24px] sm:text-[28px] md:text-[40px] font-semibold tracking-display max-w-xl mx-auto leading-[1.15]'>
               Your next interview shouldn't be your first attempt
             </h2>
             <p className='text-white/60 mt-5 max-w-md mx-auto text-[15px]'>

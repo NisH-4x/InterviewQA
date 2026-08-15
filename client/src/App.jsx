@@ -11,6 +11,8 @@ import InterviewHistory from './pages/InterviewHistory'
 import Pricing from './pages/Pricing'
 import InterviewReport from './pages/InterviewReport'
 import ColdStartNotice from './components/ColdStartNotice'
+import NotFound from './pages/NotFound'
+import Profile from './pages/Profile'
 import RequireAuth from './components/RequireAuth'
 import ScrollToTop from './components/ScrollToTop'
 
@@ -58,7 +60,10 @@ function App() {
             visitors to /auth and returns them here afterwards. */}
         <Route path='/interview' element={<RequireAuth><InterviewPage/></RequireAuth>}/>
         <Route path='/history' element={<RequireAuth><InterviewHistory/></RequireAuth>}/>
+        <Route path='/profile' element={<RequireAuth><Profile/></RequireAuth>}/>
         <Route path='/report/:id' element={<RequireAuth><InterviewReport/></RequireAuth>}/>
+
+        <Route path='*' element={<NotFound/>}/>
       </Routes>
 
       {sessionLoading && isSlow && <ColdStartNotice/>}

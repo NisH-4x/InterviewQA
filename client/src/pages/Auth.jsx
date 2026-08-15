@@ -277,7 +277,7 @@ function Auth() {
                         </form>
 
                         <p className='text-center text-sm text-muted mt-6'>
-                            {isSignUp ? "Already have an account?" : "New to InterviewIQ?"}{" "}
+                            {isSignUp ? "Already have an account?" : "New to Intervexa?"}{" "}
                             <button
                                 type='button'
                                 onClick={() => switchMode(isSignUp ? "login" : "signup")}
@@ -296,7 +296,7 @@ function Auth() {
                     <div className='bg-white text-ink w-8 h-8 rounded-lg flex items-center justify-center'>
                         <BsRobot size={16} />
                     </div>
-                    <span className='font-semibold tracking-display'>InterviewIQ</span>
+                    <span className='font-semibold tracking-display'>Intervexa</span>
                 </div>
 
                 <div>

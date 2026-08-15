@@ -35,14 +35,14 @@ function InterviewHistory() {
             <Navbar/>
 
             <div className='min-h-below-header bg-linear-to-br from-gray-50 to-emerald-50 py-10' >
-                <div className='w-[90vw] lg:w-[70vw] max-w-[90%] mx-auto'>
+                <div className='max-w-5xl mx-auto px-4 sm:px-6'>
 
                 {/* No back button — the header handles navigation now. */}
-                <div className='mb-10 w-full'>
-                    <h1 className='text-3xl font-bold text-gray-800'>
+                <div className='mb-8 sm:mb-10 w-full'>
+                    <h1 className='text-2xl sm:text-3xl font-bold text-gray-800'>
                         Interview History
                     </h1>
-                    <p className='text-gray-500 mt-2'>
+                    <p className='text-gray-500 mt-2 text-sm sm:text-base'>
                         Track your past interviews and performance reports
                     </p>
                 </div>

@@ -78,19 +78,19 @@ function Step1SetUp({ onStart }) {
             transition={{ duration: 0.6 }}
             className='min-h-below-header flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 px-4 py-10'>
 
-            <div className='w-full max-w-6xl bg-white rounded-3xl shadow-2xl grid md:grid-cols-2 overflow-hidden'>
+            <div className='w-full max-w-6xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl grid md:grid-cols-2 overflow-hidden'>
 
                 <motion.div
                     initial={{ x: -80, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ duration: 0.7 }}
-                    className='relative bg-gradient-to-br from-green-50 to-green-100 p-12 flex flex-col justify-center'>
+                    className='relative bg-gradient-to-br from-green-50 to-green-100 p-6 sm:p-10 lg:p-12 flex flex-col justify-center'>
 
-                    <h2 className="text-4xl font-bold text-gray-800 mb-6">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-4 sm:mb-6">
                         Start Your AI Interview
                     </h2>
 
-                    <p className="text-gray-600 mb-10">
+                    <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-10">
                         Practice real interview scenarios powered by AI.
                         Improve communication, technical skills, and confidence.
                     </p>
@@ -136,9 +136,9 @@ function Step1SetUp({ onStart }) {
                     initial={{ x: 80, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ duration: 0.7 }}
-                    className="p-12 bg-white">
+                    className="p-6 sm:p-10 lg:p-12 bg-white">
 
-                    <h2 className='text-3xl font-bold text-gray-800 mb-8'>
+                    <h2 className='text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-6 sm:mb-8'>
                         Interview SetUp
                     </h2>
 
