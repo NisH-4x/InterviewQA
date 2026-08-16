@@ -26,16 +26,20 @@ function Step1SetUp({ onStart }) {
     const [resumeText, setResumeText] = useState("");
     const [analysisDone, setAnalysisDone] = useState(false);
     const [analyzing, setAnalyzing] = useState(false);
+    const [resumeSkipped, setResumeSkipped] = useState(false);
     const [error, setError] = useState("");
 
+    // A selected-but-unread resume means the questions would silently ignore it,
+    // so hold the interview until the analysis lands (or the user opts out).
+    const awaitingAnalysis = Boolean(resumeFile) && !analysisDone && !resumeSkipped;
 
-    const handleUploadResume = async () => {
-        if (!resumeFile || analyzing) return;
+    const handleUploadResume = async (file = resumeFile) => {
+        if (!file || analyzing) return;
         setAnalyzing(true)
         setError("")
 
         const formdata = new FormData()
-        formdata.append("resume", resumeFile)
+        formdata.append("resume", file)
 
         try {
             const result = await api.post("/api/interview/resume", formdata)
@@ -50,12 +54,28 @@ function Step1SetUp({ onStart }) {
             setAnalyzing(false);
 
         } catch (error) {
-            setError(getErrorMessage(error, "We couldn't read that resume. Try a different PDF, or fill the form in manually."))
+            setError(getErrorMessage(error, "We couldn't read that resume. Try a different PDF, or continue without it."))
             setAnalyzing(false);
         }
     }
 
+    const handleSelectResume = (file) => {
+        if (!file) return;
+
+        // New file, so drop anything carried over from the previous one.
+        setResumeFile(file);
+        setAnalysisDone(false);
+        setResumeSkipped(false);
+        setProjects([]);
+        setSkills([]);
+        setResumeText("");
+        setError("");
+
+        handleUploadResume(file);
+    }
+
     const handleStart = async () => {
+        if (awaitingAnalysis) return;
         setLoading(true)
         setError("")
         try {
@@ -186,26 +206,41 @@ function Step1SetUp({ onStart }) {
                                     accept="application/pdf"
                                     id="resumeUpload"
                                     className='hidden'
-                                    onChange={(e) => setResumeFile(e.target.files[0])} />
+                                    onChange={(e) => handleSelectResume(e.target.files[0])} />
 
                                 <p className='text-gray-600 font-medium'>
                                     {resumeFile ? resumeFile.name : "Click to upload resume (Optional)"}
                                 </p>
 
-                                {resumeFile && (
-                                    <motion.button
-                                        whileHover={{ scale: 1.02 }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleUploadResume()
-                                        }}
+                                {analyzing && (
+                                    <p className='mt-3 text-sm text-gray-500'>
+                                        Reading your resume...
+                                    </p>
+                                )}
 
-                                        className='mt-4 bg-gray-900 text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition'>
-                                        {analyzing ? "Analyzing..." : "Analyze Resume"}
+                                {resumeFile && !analyzing && (
+                                    <div className='mt-4 flex flex-wrap items-center justify-center gap-3'>
+                                        <motion.button
+                                            whileHover={{ scale: 1.02 }}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleUploadResume()
+                                            }}
 
+                                            className='bg-gray-900 text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition'>
+                                            Retry Analysis
+                                        </motion.button>
 
-
-                                    </motion.button>)}
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setResumeSkipped(true);
+                                            }}
+                                            className='text-sm text-gray-500 underline hover:text-gray-700 transition'>
+                                            Continue without resume
+                                        </button>
+                                    </div>
+                                )}
 
                             </motion.div>
 
@@ -252,13 +287,20 @@ function Step1SetUp({ onStart }) {
 
                         <Alert message={error} onClose={() => setError("")} />
 
+                        {awaitingAnalysis && !analyzing && (
+                            <p className='text-sm text-amber-600'>
+                                Your resume hasn't been read yet. Retry the analysis so the questions
+                                match it, or continue without it.
+                            </p>
+                        )}
+
                         <motion.button
                         onClick={handleStart}
-                            disabled={!role || !experience || loading}
+                            disabled={!role || !experience || loading || awaitingAnalysis}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.95 }}
-                            className='w-full disabled:bg-gray-600 bg-green-600 hover:bg-green-700 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md'>
-                            {loading ? "Starting...":"Start Interview"}
+                            className='w-full disabled:bg-gray-600 disabled:cursor-not-allowed bg-green-600 hover:bg-green-700 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md'>
+                            {loading ? "Starting..." : analyzing ? "Reading resume..." : "Start Interview"}
 
 
                         </motion.button>

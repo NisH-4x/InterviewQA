@@ -16,6 +16,34 @@ const findOwnedInterview = async (interviewId, userId) => {
   return await Interview.findOne({ _id: interviewId, userId })
 }
 
+/**
+ * Models often wrap JSON in ```json fences or add a sentence around it, which
+ * makes a bare JSON.parse throw. Strip the fences and fall back to the first
+ * {...} block in the response before parsing.
+ */
+const parseAiJson = (raw) => {
+  let text = (raw || "").trim()
+
+  text = text.replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim()
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    const start = text.indexOf("{")
+    const end = text.lastIndexOf("}")
+
+    if (start === -1 || end === -1 || end <= start) {
+      throw new Error("AI did not return valid JSON.")
+    }
+
+    return JSON.parse(text.slice(start, end + 1))
+  }
+}
+
+// A real resume always has far more text than this. Anything shorter means the
+// PDF had no text layer (a scan or an exported image).
+const MIN_RESUME_CHARS = 50
+
 export const analyzeResume = async (req, res) => {
   try {
     if (!req.file) {
@@ -44,6 +72,14 @@ export const analyzeResume = async (req, res) => {
       .replace(/\s+/g, " ")
       .trim();
 
+    if (resumeText.length < MIN_RESUME_CHARS) {
+      fs.unlinkSync(filepath)
+
+      return res.status(422).json({
+        message: "We couldn't read any text in this PDF. It looks like a scanned or image-only resume, so the questions can't be based on it. Please upload a text-based PDF (export it from Word or Google Docs) or fill the form in manually."
+      });
+    }
+
     const messages = [
       {
         role: "system",
@@ -69,7 +105,7 @@ Return strictly JSON:
 
     const aiResponse = await askAi(messages)
 
-    const parsed = JSON.parse(aiResponse);
+    const parsed = parseAiJson(aiResponse);
 
     fs.unlinkSync(filepath)
 
@@ -77,8 +113,8 @@ Return strictly JSON:
     res.json({
       role: parsed.role,
       experience: parsed.experience,
-      projects: parsed.projects,
-      skills: parsed.skills,
+      projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+      skills: Array.isArray(parsed.skills) ? parsed.skills : [],
       resumeText
     });
 
@@ -130,6 +166,22 @@ export const generateQuestion = async (req, res) => {
 
     const safeResume = resumeText?.trim() || "None";
 
+    // Only demand resume-grounded questions when there is actually a resume to
+    // ground them in, otherwise the model invents projects that don't exist.
+    const hasResume = safeResume !== "None" && safeResume.length >= MIN_RESUME_CHARS
+
+    const groundingRules = hasResume
+      ? `
+Resume grounding (mandatory):
+- At least 3 of the 5 questions MUST name a specific project, technology, skill, or company taken directly from the resume.
+- Use the names exactly as they appear in the resume.
+- Never invent a project, technology, or company that is not in the resume.
+- Avoid generic questions that could be asked of any candidate for this role.
+`
+      : `
+No resume was provided. Base the questions on the role, experience level, and interview mode.
+`
+
     const userPrompt = `
     Role:${role}
     Experience:${experience}
@@ -171,10 +223,10 @@ Question 1 → easy
 Question 2 → easy  
 Question 3 → medium  
 Question 4 → medium  
-Question 5 → hard  
+Question 5 → hard
 
 Make questions based on the candidate’s role, experience,interviewMode, projects, skills, and resume details.
-`
+${groundingRules}`
       }
       ,
       {
@@ -338,7 +390,7 @@ Answer: ${answer}
     const aiResponse = await askAi(messages)
 
 
-    const parsed = JSON.parse(aiResponse);
+    const parsed = parseAiJson(aiResponse);
 
     question.answer = answer;
     question.confidence = parsed.confidence;
