@@ -1,1 +1,132 @@
 @import "tailwindcss";
+
+/**
+ * Design tokens. The premium feel here comes from restraint: one accent colour,
+ * hairline borders instead of heavy shadows, and a tight type scale. Prefer
+ * these tokens (bg-canvas, text-ink, border-line) over raw palette values so a
+ * future theme change is a single edit.
+ */
+@theme {
+  /* Surfaces */
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-raised: #f4f4f5;
+
+  /* Text */
+  --color-ink: #09090b;
+  --color-muted: #71717a;
+  --color-faint: #a1a1aa;
+
+  /* Hairlines. Two weights: default, and one for hover/active emphasis. */
+  --color-line: #ececee;
+  --color-line-strong: #d9d9de;
+
+  /* Single accent, used sparingly. */
+  --color-accent: #059669;
+  --color-accent-soft: #ecfdf5;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+
+  /* Total vertical space the sticky header block occupies: 1rem of breathing
+     room above the floating pill plus the pill's own 4rem. Single source of
+     truth — .min-h-below-header and the mobile sheet both subtract this. */
+  --spacing-header: 5rem;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* Tabular-ish, tighter tracking reads more considered at display sizes. */
+  letter-spacing: -0.011em;
+}
+
+/* Display headings get noticeably tighter tracking than body copy. */
+.tracking-display {
+  letter-spacing: -0.032em;
+}
+
+/**
+ * Fills the viewport underneath the sticky Navbar.
+ *
+ * Pages rendered below the header must use this instead of min-h-screen —
+ * the header takes up layout space, so a 100vh child makes every such page
+ * exactly one header taller than the viewport and shows a scrollbar with
+ * nothing to scroll to.
+ */
+.min-h-below-header {
+  min-height: calc(100vh - var(--spacing-header));
+}
+
+/**
+ * Faint graph-paper texture for page backgrounds.
+ *
+ * Built from two 1px gradients rather than an image asset: it stays sharp at
+ * any zoom or DPI, costs no request, and picks up the line token so a theme
+ * change carries through. Opaque sections layered on top simply hide it,
+ * which is what gives the page its banded rhythm.
+ */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  /* Anchor to the top centre so the grid stays symmetrical as the viewport
+     widens, instead of drifting against the centred content column. */
+  background-position: center top;
+}
+
+/* Tighter cells on phones — 80px squares leave barely four columns on a
+   375px screen, which reads as stripes rather than a grid. */
+@media (max-width: 640px) {
+  .bg-grid {
+    background-size: 56px 56px;
+  }
+}
+
+/**
+ * Dissolves the grid into the page instead of ending on a hard edge.
+ *
+ * The ellipse is anchored to the top centre, so the texture reaches furthest
+ * down the middle of the hero and lifts away at the left and right edges —
+ * the grid never collides with the content sections below.
+ */
+.bg-grid-fade {
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 0%,
+    #000 35%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 0%,
+    #000 35%,
+    transparent 100%
+  );
+}
+
+/* Small uppercase label used above section headings and in the hero eyebrow. */
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Respect users who don't want motion — the site is fully static without it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,8 +1,48 @@
 import fs from "fs"
+import mongoose from "mongoose";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { askAi } from "../services/openRouter.service.js";
 import User from "../models/user.model.js";
 import Interview from "../models/interview.model.js";
+
+/**
+ * Loads an interview only if it belongs to the caller. Returns null for a bad
+ * id or someone else's interview so callers can respond with a flat 404 and
+ * not reveal whether the id exists.
+ */
+const findOwnedInterview = async (interviewId, userId) => {
+  if (!mongoose.isValidObjectId(interviewId)) return null
+
+  return await Interview.findOne({ _id: interviewId, userId })
+}
+
+/**
+ * Models often wrap JSON in ```json fences or add a sentence around it, which
+ * makes a bare JSON.parse throw. Strip the fences and fall back to the first
+ * {...} block in the response before parsing.
+ */
+const parseAiJson = (raw) => {
+  let text = (raw || "").trim()
+
+  text = text.replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim()
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    const start = text.indexOf("{")
+    const end = text.lastIndexOf("}")
+
+    if (start === -1 || end === -1 || end <= start) {
+      throw new Error("AI did not return valid JSON.")
+    }
+
+    return JSON.parse(text.slice(start, end + 1))
+  }
+}
+
+// A real resume always has far more text than this. Anything shorter means the
+// PDF had no text layer (a scan or an exported image).
+const MIN_RESUME_CHARS = 50
 
 export const analyzeResume = async (req, res) => {
   try {
@@ -32,6 +72,14 @@ export const analyzeResume = async (req, res) => {
       .replace(/\s+/g, " ")
       .trim();
 
+    if (resumeText.length < MIN_RESUME_CHARS) {
+      fs.unlinkSync(filepath)
+
+      return res.status(422).json({
+        message: "We couldn't read any text in this PDF. It looks like a scanned or image-only resume, so the questions can't be based on it. Please upload a text-based PDF (export it from Word or Google Docs) or fill the form in manually."
+      });
+    }
+
     const messages = [
       {
         role: "system",
@@ -57,7 +105,7 @@ Return strictly JSON:
 
     const aiResponse = await askAi(messages)
 
-    const parsed = JSON.parse(aiResponse);
+    const parsed = parseAiJson(aiResponse);
 
     fs.unlinkSync(filepath)
 
@@ -65,8 +113,8 @@ Return strictly JSON:
     res.json({
       role: parsed.role,
       experience: parsed.experience,
-      projects: parsed.projects,
-      skills: parsed.skills,
+      projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+      skills: Array.isArray(parsed.skills) ? parsed.skills : [],
       resumeText
     });
 
@@ -118,6 +166,22 @@ export const generateQuestion = async (req, res) => {
 
     const safeResume = resumeText?.trim() || "None";
 
+    // Only demand resume-grounded questions when there is actually a resume to
+    // ground them in, otherwise the model invents projects that don't exist.
+    const hasResume = safeResume !== "None" && safeResume.length >= MIN_RESUME_CHARS
+
+    const groundingRules = hasResume
+      ? `
+Resume grounding (mandatory):
+- At least 3 of the 5 questions MUST name a specific project, technology, skill, or company taken directly from the resume.
+- Use the names exactly as they appear in the resume.
+- Never invent a project, technology, or company that is not in the resume.
+- Avoid generic questions that could be asked of any candidate for this role.
+`
+      : `
+No resume was provided. Base the questions on the role, experience level, and interview mode.
+`
+
     const userPrompt = `
     Role:${role}
     Experience:${experience}
@@ -159,10 +223,10 @@ Question 1 → easy
 Question 2 → easy  
 Question 3 → medium  
 Question 4 → medium  
-Question 5 → hard  
+Question 5 → hard
 
 Make questions based on the candidate’s role, experience,interviewMode, projects, skills, and resume details.
-`
+${groundingRules}`
       }
       ,
       {
@@ -227,8 +291,19 @@ export const submitAnswer = async (req, res) => {
   try {
     const { interviewId, questionIndex, answer, timeTaken } = req.body
 
-    const interview = await Interview.findById(interviewId)
-    const question = interview.questions[questionIndex]
+    const interview = await findOwnedInterview(interviewId, req.userId)
+
+    if (!interview) {
+      return res.status(404).json({ message: "Interview not found" })
+    }
+
+    const index = Number(questionIndex)
+
+    if (!Number.isInteger(index) || index < 0 || index >= interview.questions.length) {
+      return res.status(400).json({ message: "Invalid question index" })
+    }
+
+    const question = interview.questions[index]
 
     // If no answer
     if (!answer) {
@@ -315,7 +390,7 @@ Answer: ${answer}
     const aiResponse = await askAi(messages)
 
 
-    const parsed = JSON.parse(aiResponse);
+    const parsed = parseAiJson(aiResponse);
 
     question.answer = answer;
     question.confidence = parsed.confidence;
@@ -328,7 +403,8 @@ Answer: ${answer}
 
     return res.status(200).json({feedback :parsed.feedback})
   } catch (error) {
-    return res.status(500).json({message:`failed to submit answer ${error}`})
+    console.error("Submit answer error:", error)
+    return res.status(500).json({message:"Failed to submit answer"})
 
   }
 }
@@ -337,9 +413,9 @@ Answer: ${answer}
 export const finishInterview = async (req,res) => {
   try {
     const {interviewId} = req.body
-    const interview = await Interview.findById(interviewId)
+    const interview = await findOwnedInterview(interviewId, req.userId)
     if(!interview){
-      return res.status(400).json({message:"failed to find Interview"})
+      return res.status(404).json({message:"Interview not found"})
     }
 
     const totalQuestions = interview.questions.length;
@@ -392,7 +468,8 @@ export const finishInterview = async (req,res) => {
       })),
     })
   } catch (error) {
-    return res.status(500).json({message:`failed to finish Interview ${error}`})
+    console.error("Finish interview error:", error)
+    return res.status(500).json({message:"Failed to finish interview"})
   }
 }
 
@@ -412,7 +489,7 @@ export const getMyInterviews = async (req,res) => {
 
 export const getInterviewReport = async (req,res) => {
   try {
-    const interview = await Interview.findById(req.params.id)
+    const interview = await findOwnedInterview(req.params.id, req.userId)
 
     if (!interview) {
       return res.status(404).json({ message: "Interview not found" });
@@ -451,7 +528,8 @@ export const getInterviewReport = async (req,res) => {
     });
 
   } catch (error) {
-    return res.status(500).json({message:`failed to find currentUser Interview report ${error}`})
+    console.error("Interview report error:", error)
+    return res.status(500).json({message:"Failed to load interview report"})
   }
 }
 

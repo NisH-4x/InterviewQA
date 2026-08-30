@@ -1,21 +1,26 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import axios from "axios"
-import { ServerUrl } from '../App'
-import { FaArrowLeft } from 'react-icons/fa'
+import api from '../utils/api'
+import { getErrorMessage } from '../utils/errorMessage'
+import Alert from '../components/Alert'
+import Navbar from '../components/Navbar'
 function InterviewHistory() {
     const [interviews, setInterviews] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState("")
     const navigate = useNavigate()
 
     useEffect(() => {
         const getMyInterviews = async () => {
             try {
-                const result = await axios.get(ServerUrl + "/api/interview/get-interview", { withCredentials: true })
+                const result = await api.get("/api/interview/get-interview")
 
                 setInterviews(result.data)
 
             } catch (error) {
-                console.log(error)
+                setError(getErrorMessage(error, "We couldn't load your interview history."))
+            } finally {
+                setLoading(false)
             }
 
         }
@@ -26,30 +31,36 @@ function InterviewHistory() {
 
 
     return (
-        <div className='min-h-screen bg-linear-to-br from-gray-50 to-emerald-50 py-10' >
-            <div className='w-[90vw] lg:w-[70vw] max-w-[90%] mx-auto'>
+        <>
+            <Navbar/>
 
-                <div className='mb-10 w-full flex items-start gap-4 flex-wrap'>
-                    <button
-                        onClick={() => navigate("/")}
-                        className='mt-1 p-3 rounded-full bg-white shadow hover:shadow-md transition'><FaArrowLeft className='text-gray-600' /></button>
+            <div className='min-h-below-header py-10' >
+                <div className='max-w-5xl mx-auto px-4 sm:px-6'>
 
-                    <div>
-                        <h1 className='text-3xl font-bold flex-nowrap text-gray-800'>
-                            Interview History
-                        </h1>
-                        <p className='text-gray-500 mt-2'>
-                            Track your past interviews and performance reports
-                        </p>
-
-                    </div>
+                {/* No back button — the header handles navigation now. */}
+                <div className='mb-8 sm:mb-10 w-full'>
+                    <h1 className='text-2xl sm:text-3xl font-bold text-gray-800'>
+                        Interview History
+                    </h1>
+                    <p className='text-gray-500 mt-2 text-sm sm:text-base'>
+                        Track your past interviews and performance reports
+                    </p>
                 </div>
 
 
-                {interviews.length === 0 ?
+                <Alert message={error} onClose={() => setError("")} className='mb-6' />
+
+                {loading ?
+                    <div className='bg-white p-10 rounded-2xl shadow text-center'>
+                        <p className='text-gray-500'>Loading your interviews...</p>
+                    </div>
+
+                    : interviews.length === 0 ?
                     <div className='bg-white p-10 rounded-2xl shadow text-center'>
                         <p className='text-gray-500'>
-                            No interviews found. Start your first interview.
+                            {error
+                                ? "We couldn't load your history. Please refresh to try again."
+                                : "No interviews found. Start your first interview."}
                         </p>
 
                     </div>
@@ -109,9 +120,9 @@ function InterviewHistory() {
 
                     </div>
                 }
+                </div>
             </div>
-
-        </div>
+        </>
     )
 }
 

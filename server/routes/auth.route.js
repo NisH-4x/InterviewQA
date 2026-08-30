@@ -1,10 +1,12 @@
 import express from "express"
-import { googleAuth, logOut } from "../controllers/auth.controller.js"
+import { googleAuth, logIn, logOut, signUp } from "../controllers/auth.controller.js"
 
 const authRouter = express.Router()
 
 
 authRouter.post("/google",googleAuth)
+authRouter.post("/signup",signUp)
+authRouter.post("/login",logIn)
 authRouter.get("/logout",logOut)
 
 

@@ -8,8 +8,9 @@ import {
     FaChartLine,
 } from "react-icons/fa";
 import { useState } from 'react';
-import axios from "axios"
-import { ServerUrl } from '../App';
+import api from '../utils/api';
+import { getErrorMessage } from '../utils/errorMessage';
+import Alert from './Alert';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 function Step1SetUp({ onStart }) {
@@ -25,19 +26,23 @@ function Step1SetUp({ onStart }) {
     const [resumeText, setResumeText] = useState("");
     const [analysisDone, setAnalysisDone] = useState(false);
     const [analyzing, setAnalyzing] = useState(false);
+    const [resumeSkipped, setResumeSkipped] = useState(false);
+    const [error, setError] = useState("");
 
+    // A selected-but-unread resume means the questions would silently ignore it,
+    // so hold the interview until the analysis lands (or the user opts out).
+    const awaitingAnalysis = Boolean(resumeFile) && !analysisDone && !resumeSkipped;
 
-    const handleUploadResume = async () => {
-        if (!resumeFile || analyzing) return;
+    const handleUploadResume = async (file = resumeFile) => {
+        if (!file || analyzing) return;
         setAnalyzing(true)
+        setError("")
 
         const formdata = new FormData()
-        formdata.append("resume", resumeFile)
+        formdata.append("resume", file)
 
         try {
-            const result = await axios.post(ServerUrl + "/api/interview/resume", formdata, { withCredentials: true })
-
-            console.log(result.data)
+            const result = await api.post("/api/interview/resume", formdata)
 
             setRole(result.data.role || "");
             setExperience(result.data.experience || "");
@@ -49,16 +54,32 @@ function Step1SetUp({ onStart }) {
             setAnalyzing(false);
 
         } catch (error) {
-            console.log(error)
+            setError(getErrorMessage(error, "We couldn't read that resume. Try a different PDF, or continue without it."))
             setAnalyzing(false);
         }
     }
 
+    const handleSelectResume = (file) => {
+        if (!file) return;
+
+        // New file, so drop anything carried over from the previous one.
+        setResumeFile(file);
+        setAnalysisDone(false);
+        setResumeSkipped(false);
+        setProjects([]);
+        setSkills([]);
+        setResumeText("");
+        setError("");
+
+        handleUploadResume(file);
+    }
+
     const handleStart = async () => {
+        if (awaitingAnalysis) return;
         setLoading(true)
+        setError("")
         try {
-           const result = await axios.post(ServerUrl + "/api/interview/generate-questions" , {role, experience, mode , resumeText, projects, skills } , {withCredentials:true}) 
-           console.log(result.data)
+           const result = await api.post("/api/interview/generate-questions" , {role, experience, mode , resumeText, projects, skills })
            if(userData){
             dispatch(setUserData({...userData , credits:result.data.creditsLeft}))
            }
@@ -66,7 +87,7 @@ function Step1SetUp({ onStart }) {
            onStart(result.data)
 
         } catch (error) {
-            console.log(error)
+            setError(getErrorMessage(error, "We couldn't start the interview. Please try again."))
             setLoading(false)
         }
     }
@@ -75,21 +96,21 @@ function Step1SetUp({ onStart }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
-            className='min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 px-4'>
+            className='min-h-below-header flex items-center justify-center px-4 py-10'>
 
-            <div className='w-full max-w-6xl bg-white rounded-3xl shadow-2xl grid md:grid-cols-2 overflow-hidden'>
+            <div className='w-full max-w-6xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl grid md:grid-cols-2 overflow-hidden'>
 
                 <motion.div
                     initial={{ x: -80, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ duration: 0.7 }}
-                    className='relative bg-gradient-to-br from-green-50 to-green-100 p-12 flex flex-col justify-center'>
+                    className='relative bg-gradient-to-br from-green-50 to-green-100 p-6 sm:p-10 lg:p-12 flex flex-col justify-center'>
 
-                    <h2 className="text-4xl font-bold text-gray-800 mb-6">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-4 sm:mb-6">
                         Start Your AI Interview
                     </h2>
 
-                    <p className="text-gray-600 mb-10">
+                    <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-10">
                         Practice real interview scenarios powered by AI.
                         Improve communication, technical skills, and confidence.
                     </p>
@@ -135,9 +156,9 @@ function Step1SetUp({ onStart }) {
                     initial={{ x: 80, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ duration: 0.7 }}
-                    className="p-12 bg-white">
+                    className="p-6 sm:p-10 lg:p-12 bg-white">
 
-                    <h2 className='text-3xl font-bold text-gray-800 mb-8'>
+                    <h2 className='text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-6 sm:mb-8'>
                         Interview SetUp
                     </h2>
 
@@ -185,26 +206,41 @@ function Step1SetUp({ onStart }) {
                                     accept="application/pdf"
                                     id="resumeUpload"
                                     className='hidden'
-                                    onChange={(e) => setResumeFile(e.target.files[0])} />
+                                    onChange={(e) => handleSelectResume(e.target.files[0])} />
 
                                 <p className='text-gray-600 font-medium'>
                                     {resumeFile ? resumeFile.name : "Click to upload resume (Optional)"}
                                 </p>
 
-                                {resumeFile && (
-                                    <motion.button
-                                        whileHover={{ scale: 1.02 }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleUploadResume()
-                                        }}
+                                {analyzing && (
+                                    <p className='mt-3 text-sm text-gray-500'>
+                                        Reading your resume...
+                                    </p>
+                                )}
 
-                                        className='mt-4 bg-gray-900 text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition'>
-                                        {analyzing ? "Analyzing..." : "Analyze Resume"}
+                                {resumeFile && !analyzing && (
+                                    <div className='mt-4 flex flex-wrap items-center justify-center gap-3'>
+                                        <motion.button
+                                            whileHover={{ scale: 1.02 }}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleUploadResume()
+                                            }}
 
+                                            className='bg-gray-900 text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition'>
+                                            Retry Analysis
+                                        </motion.button>
 
-
-                                    </motion.button>)}
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setResumeSkipped(true);
+                                            }}
+                                            className='text-sm text-gray-500 underline hover:text-gray-700 transition'>
+                                            Continue without resume
+                                        </button>
+                                    </div>
+                                )}
 
                             </motion.div>
 
@@ -249,13 +285,22 @@ function Step1SetUp({ onStart }) {
                         )}
 
 
+                        <Alert message={error} onClose={() => setError("")} />
+
+                        {awaitingAnalysis && !analyzing && (
+                            <p className='text-sm text-amber-600'>
+                                Your resume hasn't been read yet. Retry the analysis so the questions
+                                match it, or continue without it.
+                            </p>
+                        )}
+
                         <motion.button
                         onClick={handleStart}
-                            disabled={!role || !experience || loading}
+                            disabled={!role || !experience || loading || awaitingAnalysis}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.95 }}
-                            className='w-full disabled:bg-gray-600 bg-green-600 hover:bg-green-700 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md'>
-                            {loading ? "Staring...":"Start Interview"}
+                            className='w-full disabled:bg-gray-600 disabled:cursor-not-allowed bg-green-600 hover:bg-green-700 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md'>
+                            {loading ? "Starting..." : analyzing ? "Reading resume..." : "Start Interview"}
 
 
                         </motion.button>
