@@ -26,6 +26,11 @@ export const getErrorMessage = (error, fallback = "Something went wrong. Please 
         return "The server ran into a problem. Please try again in a moment."
     }
 
+    // Waited the full timeout and heard nothing back.
+    if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
+        return "The server took too long to respond. Please try again in a moment."
+    }
+
     // No response — request never landed.
     if (error?.request) {
         return "Can't reach the server. It may still be waking up — wait a few seconds and try again."

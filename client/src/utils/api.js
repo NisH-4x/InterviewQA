@@ -1,7 +1,29 @@
 import axios from "axios"
 
-// Backend base URL. Set VITE_SERVER_URL in client/.env (see .env.example).
-export const ServerUrl = import.meta.env.VITE_SERVER_URL || "http://localhost:8000"
+// Backend base URL. Set VITE_SERVER_URL in client/.env (see .env.example) for
+// local work; the deployed value comes from .env.production or the hosting
+// dashboard. Trailing slashes are stripped so `${ServerUrl}/api/...` never
+// produces a double slash.
+const configuredUrl = (import.meta.env.VITE_SERVER_URL || "").trim().replace(/\/+$/, "")
+
+export const ServerUrl = configuredUrl || "http://localhost:8000"
+
+// A production build pointing at localhost can never work: the browser either
+// refuses the mixed-content request or connects to nothing. That used to fail
+// as a bare "network error", which reads exactly like a sleeping server and
+// sends you looking in the wrong place. Say what is actually wrong.
+if (import.meta.env.PROD && /^https?:\/\/(localhost|127\.0\.0\.1)/.test(ServerUrl)) {
+    console.error(
+        `[config] VITE_SERVER_URL is "${ServerUrl}" in a production build. ` +
+        "Set it to the deployed API URL in your hosting environment variables " +
+        "and redeploy — every request will fail until you do."
+    )
+}
+
+// The API sleeps on the free tier and takes ~50s to wake. Anything past that is
+// a real failure, not a cold start, so requests get cut off rather than hanging
+// forever on a page that looks frozen.
+const REQUEST_TIMEOUT_MS = 90000
 
 const TOKEN_KEY = "interviewiq_token"
 
@@ -34,6 +56,7 @@ export const clearToken = () => {
 const api = axios.create({
     baseURL: ServerUrl,
     withCredentials: true,
+    timeout: REQUEST_TIMEOUT_MS,
 })
 
 // Send the stored token as a Bearer header. The httpOnly cookie is still sent
