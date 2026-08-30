@@ -3,12 +3,18 @@ import { getAuth } from "firebase-admin/auth"
 
 let adminApp = null
 
+const PEM_ENVELOPE = /-----BEGIN ([A-Z ]+?)-----([\s\S]*?)-----END \1-----/
+
 /**
- * Service-account keys get mangled on the way into a hosting dashboard. Between
- * .env quoting, copy-paste and multiline textarea fields, the same key arrives
- * wrapped in quotes, padded with whitespace, with literal \n escapes, with real
- * newlines, or with CRLF endings — and OpenSSL rejects most of those with an
- * error that says nothing useful. Normalise all of them to one real PEM.
+ * Service-account keys get mangled on the way into a hosting dashboard. The
+ * same key arrives wrapped in quotes, padded with whitespace, with literal \n
+ * escapes, with real newlines, with CRLF endings, or with the two mixed — and
+ * OpenSSL answers every one of those with "Failed to parse private key", which
+ * tells you nothing about which one you are looking at.
+ *
+ * Rather than guess the mangling, throw the original line breaks away: take the
+ * base64 body, strip every space inside it, and re-wrap at the 64 columns PEM
+ * expects. Any input whose body survived intact yields the same valid key.
  */
 const normalizePrivateKey = (raw) => {
     if (!raw) return undefined
@@ -20,10 +26,22 @@ const normalizePrivateKey = (raw) => {
         key = key.slice(1, -1)
     }
 
-    return key
-        .replace(/\n/g, "\n")
-        .replace(/\r\n/g, "\n")
-        .trim()
+    key = key.replace(/\\n/g, "\n").replace(/\r/g, "").trim()
+
+    const match = key.match(PEM_ENVELOPE)
+
+    // No recognisable envelope. Hand it back untouched so the caller reports a
+    // real parse failure instead of us substituting something invented.
+    if (!match) return key
+
+    const [, label, body] = match
+    // Keep only base64 characters. This drops real newlines, stray spaces from
+    // a wrapped textarea, and any literal \n the step above did not catch.
+    const base64 = body.replace(/[^A-Za-z0-9+/=]/g, "")
+
+    if (!base64) return key
+
+    return `-----BEGIN ${label}-----\n${base64.match(/.{1,64}/g).join("\n")}\n-----END ${label}-----\n`
 }
 
 /** Whether all three service-account values are present. Reported by /api/health. */
