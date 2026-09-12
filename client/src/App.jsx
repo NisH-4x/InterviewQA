@@ -1,5 +1,5 @@
 import React from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import Auth from './pages/Auth'
 import { useEffect, useState } from 'react'
@@ -53,7 +53,11 @@ function App() {
 
       <Routes>
         <Route path='/' element={<Home/>}/>
-        <Route path='/auth' element={<Auth/>}/>
+        <Route path='/login' element={<Auth mode='login'/>}/>
+        <Route path='/signup' element={<Auth mode='signup'/>}/>
+        {/* The screen used to live at /auth. Kept as a redirect so older links
+            and any bookmarked URL still land somewhere real. */}
+        <Route path='/auth' element={<Navigate to='/login' replace/>}/>
         <Route path='/pricing' element={<Pricing/>}/>
 
         {/* Everything below needs a session; RequireAuth sends signed-out

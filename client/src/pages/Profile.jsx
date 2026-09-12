@@ -209,7 +209,7 @@ function Profile() {
                                     onClick={() => fileInputRef.current?.click()}
                                     disabled={uploading}
                                     aria-label='Change profile picture'
-                                    className='group relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-ink text-white flex items-center justify-center text-xl sm:text-2xl font-semibold disabled:opacity-60'
+                                    className='group relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-ink text-on-ink flex items-center justify-center text-xl sm:text-2xl font-semibold disabled:opacity-60'
                                 >
                                     {userData.avatar ? (
                                         <img
@@ -255,7 +255,7 @@ function Profile() {
                                             type='button'
                                             onClick={() => saveAvatar("", "Profile picture removed.")}
                                             disabled={uploading}
-                                            className='text-xs text-muted hover:text-red-600 transition disabled:opacity-60 inline-flex items-center gap-1'
+                                            className='text-xs text-muted hover:text-danger transition disabled:opacity-60 inline-flex items-center gap-1'
                                         >
                                             <FiTrash2 size={11} />
                                             Remove
@@ -282,7 +282,7 @@ function Profile() {
                                             <button
                                                 type='submit'
                                                 disabled={saving}
-                                                className='h-10 px-4 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition disabled:opacity-60 inline-flex items-center gap-1.5'
+                                                className='h-10 px-4 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition disabled:opacity-60 inline-flex items-center gap-1.5'
                                             >
                                                 <FiCheck size={15} />
                                                 {saving ? "Saving…" : "Save"}
@@ -371,7 +371,7 @@ function Profile() {
                                 </p>
                                 <Link
                                     to='/interview'
-                                    className='h-10 px-4 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center gap-2'
+                                    className='h-10 px-4 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center gap-2'
                                 >
                                     Start your first interview
                                     <FiArrowRight size={14} />
@@ -406,7 +406,7 @@ function Profile() {
 
                     <button
                         onClick={handleLogout}
-                        className='w-full sm:w-auto h-11 px-5 border border-line hover:border-line-strong text-sm rounded-lg transition inline-flex items-center justify-center gap-2 text-red-600'
+                        className='w-full sm:w-auto h-11 px-5 border border-line hover:border-line-strong text-sm rounded-lg transition inline-flex items-center justify-center gap-2 text-danger'
                     >
                         <HiOutlineLogout size={16} />
                         Sign out

@@ -39,10 +39,10 @@ function InterviewHistory() {
 
                 {/* No back button — the header handles navigation now. */}
                 <div className='mb-8 sm:mb-10 w-full'>
-                    <h1 className='text-2xl sm:text-3xl font-bold text-gray-800'>
+                    <h1 className='text-2xl sm:text-3xl font-bold text-ink'>
                         Interview History
                     </h1>
-                    <p className='text-gray-500 mt-2 text-sm sm:text-base'>
+                    <p className='text-muted mt-2 text-sm sm:text-base'>
                         Track your past interviews and performance reports
                     </p>
                 </div>
@@ -51,13 +51,13 @@ function InterviewHistory() {
                 <Alert message={error} onClose={() => setError("")} className='mb-6' />
 
                 {loading ?
-                    <div className='bg-white p-10 rounded-2xl shadow text-center'>
-                        <p className='text-gray-500'>Loading your interviews...</p>
+                    <div className='bg-surface border border-line p-10 rounded-2xl text-center'>
+                        <p className='text-muted'>Loading your interviews...</p>
                     </div>
 
                     : interviews.length === 0 ?
-                    <div className='bg-white p-10 rounded-2xl shadow text-center'>
-                        <p className='text-gray-500'>
+                    <div className='bg-surface border border-line p-10 rounded-2xl text-center'>
+                        <p className='text-muted'>
                             {error
                                 ? "We couldn't load your history. Please refresh to try again."
                                 : "No interviews found. Start your first interview."}
@@ -71,18 +71,18 @@ function InterviewHistory() {
                         {interviews.map((item, index) => (
                             <div key={index}
                             onClick={()=>navigate(`/report/${item._id}`)}
-                             className='bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer border border-gray-100'>
+                             className='bg-surface p-6 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer border border-line'>
                                 <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
                                     <div>
-                                        <h3 className="text-lg font-semibold text-gray-800">
+                                        <h3 className="text-lg font-semibold text-ink">
                                             {item.role}
                                         </h3>
 
-                                        <p className="text-gray-500 text-sm mt-1">
+                                        <p className="text-muted text-sm mt-1">
                                             {item.experience} • {item.mode}
                                         </p>
 
-                                        <p className="text-xs text-gray-400 mt-2">
+                                        <p className="text-xs text-faint mt-2">
                                             {new Date(item.createdAt).toLocaleDateString()}
                                         </p>
                                     </div>
@@ -91,10 +91,10 @@ function InterviewHistory() {
 
                                         {/* SCORE */}
                                         <div className="text-right">
-                                            <p className="text-xl font-bold text-emerald-600">
+                                            <p className="text-xl font-bold text-accent">
                                                 {item.finalScore || 0}/10
                                             </p>
-                                            <p className="text-xs text-gray-400">
+                                            <p className="text-xs text-faint">
                                                 Overall Score
                                             </p>
                                         </div>
@@ -102,8 +102,8 @@ function InterviewHistory() {
                                         {/* STATUS BADGE */}
                                         <span
                                             className={`px-4 py-1 rounded-full text-xs font-medium ${item.status === "completed"
-                                                    ? "bg-emerald-100 text-emerald-700"
-                                                    : "bg-yellow-100 text-yellow-700"
+                                                    ? "bg-accent-soft text-accent"
+                                                    : "bg-warn-soft text-warn"
                                                 }`}
                                         >
                                             {item.status}

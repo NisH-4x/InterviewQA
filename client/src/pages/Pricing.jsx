@@ -105,7 +105,7 @@ function Pricing() {
   const handlePayment = async (plan) => {
     // Buying requires an account — send them to sign in and back here.
     if (!userData) {
-      navigate("/auth", { state: { from: location } })
+      navigate("/login", { state: { from: location } })
       return
     }
 
@@ -220,20 +220,20 @@ function Pricing() {
                   transition={{ duration: 0.5, delay: index * 0.08 }}
                   className={`relative rounded-2xl p-6 sm:p-7 flex flex-col ${
                     featured
-                      ? "bg-ink text-white md:-mt-4 md:pb-11 shadow-xl shadow-black/10"
+                      ? "bg-raised border border-accent/40 ring-1 ring-accent/15 md:-mt-4 md:pb-11"
                       : "bg-surface border border-line"
                   }`}
                 >
                   {plan.badge && (
-                    <span className='absolute top-7 right-7 text-[11px] font-medium bg-accent text-white px-2.5 py-1 rounded-full'>
+                    <span className='absolute top-7 right-7 text-[11px] font-medium bg-accent text-on-ink px-2.5 py-1 rounded-full'>
                       {plan.badge}
                     </span>
                   )}
 
-                  <h2 className={`font-semibold ${featured ? "text-white" : ""}`}>
+                  <h2 className='font-semibold'>
                     {plan.name}
                   </h2>
-                  <p className={`text-sm mt-1.5 ${featured ? "text-white/50" : "text-muted"}`}>
+                  <p className='text-sm mt-1.5 text-muted'>
                     {plan.tagline}
                   </p>
 
@@ -242,22 +242,22 @@ function Pricing() {
                       {price}
                     </span>
                     {!plan.default && (
-                      <span className={`text-sm ${featured ? "text-white/40" : "text-faint"}`}>
+                      <span className='text-sm text-faint'>
                         one-time
                       </span>
                     )}
                   </div>
 
-                  <p className={`text-sm mt-3 ${featured ? "text-white/70" : "text-muted"}`}>
+                  <p className='text-sm mt-3 text-muted'>
                     <span className='font-medium tabular-nums'>{credits}</span> credits
-                    <span className={featured ? "text-white/40" : "text-faint"}>
+                    <span className='text-faint'>
                       {" · "}{plan.interviews}
                     </span>
                   </p>
 
                   {plan.default ? (
                     <div
-                      className={`w-full h-11 mt-7 rounded-lg border border-line text-sm font-medium flex items-center justify-center text-muted`}
+                      className='w-full h-11 mt-7 rounded-lg border border-line text-sm font-medium flex items-center justify-center text-muted'
                     >
                       {userData ? "Already active" : "Included on sign-up"}
                     </div>
@@ -267,8 +267,8 @@ function Pricing() {
                       disabled={loadingPlan === plan.id}
                       className={`group w-full h-11 mt-7 rounded-lg text-sm font-medium transition inline-flex items-center justify-center gap-2 disabled:opacity-60 ${
                         featured
-                          ? "bg-white text-ink hover:bg-white/90"
-                          : "bg-ink text-white hover:bg-ink/90"
+                          ? "bg-accent text-on-ink hover:bg-accent/90"
+                          : "bg-ink text-on-ink hover:bg-ink/90"
                       }`}
                     >
                       {loadingPlan === plan.id
@@ -280,14 +280,14 @@ function Pricing() {
                     </button>
                   )}
 
-                  <ul className={`mt-8 pt-7 border-t space-y-3 ${featured ? "border-white/10" : "border-line"}`}>
+                  <ul className='mt-8 pt-7 border-t border-line space-y-3'>
                     {FEATURES.map((feature) => (
                       <li key={feature} className='flex items-start gap-2.5 text-sm'>
                         <FiCheck
                           size={15}
-                          className={`mt-0.5 shrink-0 ${featured ? "text-accent" : "text-accent"}`}
+                          className='mt-0.5 shrink-0 text-accent'
                         />
-                        <span className={featured ? "text-white/70" : "text-muted"}>
+                        <span className='text-muted'>
                           {feature}
                         </span>
                       </li>

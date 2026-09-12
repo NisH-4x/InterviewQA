@@ -5,25 +5,43 @@
  * hairline borders instead of heavy shadows, and a tight type scale. Prefer
  * these tokens (bg-canvas, text-ink, border-line) over raw palette values so a
  * future theme change is a single edit.
+ *
+ * The palette is dark by design — a true-black canvas with surfaces that step
+ * up in small increments. On black, separation has to come from those steps and
+ * from hairlines, not from shadows, which are invisible here.
  */
 @theme {
-  /* Surfaces */
-  --color-canvas: #fafafa;
-  --color-surface: #ffffff;
-  --color-raised: #f4f4f5;
+  /* Surfaces. Each step is deliberately small; big jumps read as grey boxes
+     floating on black rather than as one continuous surface. */
+  --color-canvas: #000000;
+  --color-surface: #0b0b0d;
+  --color-raised: #161619;
 
   /* Text */
-  --color-ink: #09090b;
-  --color-muted: #71717a;
-  --color-faint: #a1a1aa;
+  --color-ink: #f7f7f8;
+  --color-muted: #a1a1aa;
+  --color-faint: #6e6e78;
+
+  /* Sits on top of an --color-ink fill (primary buttons, avatars). Pairing
+     text-white with bg-ink was safe on the old light palette and is invisible
+     on this one, so anything filled with ink must use this for its label. */
+  --color-on-ink: #09090b;
 
   /* Hairlines. Two weights: default, and one for hover/active emphasis. */
-  --color-line: #ececee;
-  --color-line-strong: #d9d9de;
+  --color-line: #1e1e22;
+  --color-line-strong: #34343c;
 
-  /* Single accent, used sparingly. */
-  --color-accent: #059669;
-  --color-accent-soft: #ecfdf5;
+  /* Single accent, used sparingly. Lifted from the light theme's #059669 —
+     that green has too little contrast against black to carry small text. */
+  --color-accent: #34d399;
+  --color-accent-soft: #0a2e22;
+
+  /* Semantic states, each already tuned for a dark background: a readable
+     foreground plus the near-black wash used behind it. */
+  --color-danger: #f87171;
+  --color-danger-soft: #2a1113;
+  --color-warn: #fbbf24;
+  --color-warn-soft: #2a1f08;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
@@ -37,6 +55,10 @@
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Hands the browser the dark palette too, so scrollbars, native selects and
+     date pickers, and the autofill wash all come through dark instead of
+     punching white holes in the page. */
+  color-scheme: dark;
 }
 
 body {
@@ -108,6 +130,26 @@ body {
     #000 35%,
     transparent 100%
   );
+}
+
+/**
+ * Chrome paints autofilled inputs with its own near-white background and near-
+ * black text, which on this palette looks like a broken field. There is no way
+ * to set the background directly, so the colour is faked with an inset shadow
+ * large enough to cover the field and the text is recoloured on top of it.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  caret-color: var(--color-ink);
+  transition: background-color 100000s ease-in-out 0s;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  color: var(--color-ink);
 }
 
 /* Small uppercase label used above section headings and in the hero eyebrow. */

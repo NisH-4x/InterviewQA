@@ -98,19 +98,19 @@ function Step1SetUp({ onStart }) {
             transition={{ duration: 0.6 }}
             className='min-h-below-header flex items-center justify-center px-4 py-10'>
 
-            <div className='w-full max-w-6xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl grid md:grid-cols-2 overflow-hidden'>
+            <div className='w-full max-w-6xl bg-surface border border-line rounded-2xl sm:rounded-3xl grid md:grid-cols-2 overflow-hidden'>
 
                 <motion.div
                     initial={{ x: -80, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ duration: 0.7 }}
-                    className='relative bg-gradient-to-br from-green-50 to-green-100 p-6 sm:p-10 lg:p-12 flex flex-col justify-center'>
+                    className='relative bg-gradient-to-br from-raised to-surface border-r border-line p-6 sm:p-10 lg:p-12 flex flex-col justify-center'>
 
-                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-4 sm:mb-6">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-ink mb-4 sm:mb-6">
                         Start Your AI Interview
                     </h2>
 
-                    <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-10">
+                    <p className="text-sm sm:text-base text-muted mb-6 sm:mb-10">
                         Practice real interview scenarios powered by AI.
                         Improve communication, technical skills, and confidence.
                     </p>
@@ -120,15 +120,15 @@ function Step1SetUp({ onStart }) {
                         {
                             [
                                 {
-                                    icon: <FaUserTie className="text-green-600 text-xl" />,
+                                    icon: <FaUserTie className="text-accent text-xl" />,
                                     text: "Choose Role & Experience",
                                 },
                                 {
-                                    icon: <FaMicrophoneAlt className="text-green-600 text-xl" />,
+                                    icon: <FaMicrophoneAlt className="text-accent text-xl" />,
                                     text: "Smart Voice Interview",
                                 },
                                 {
-                                    icon: <FaChartLine className="text-green-600 text-xl" />,
+                                    icon: <FaChartLine className="text-accent text-xl" />,
                                     text: "Performance Analytics",
                                 },
                             ].map((item, index) => (
@@ -137,9 +137,9 @@ function Step1SetUp({ onStart }) {
                                     animate={{ y: 0, opacity: 1 }}
                                     transition={{ delay: 0.3 + index * 0.15 }}
                                     whileHover={{ scale: 1.03 }}
-                                    className='flex items-center space-x-4 bg-white p-4 rounded-xl shadow-sm cursor-pointer'>
+                                    className='flex items-center space-x-4 bg-surface border border-line p-4 rounded-xl cursor-pointer'>
                                     {item.icon}
-                                    <span className='text-gray-700 font-medium'>{item.text}</span>
+                                    <span className='text-ink font-medium'>{item.text}</span>
 
                                 </motion.div>
                             ))
@@ -156,9 +156,9 @@ function Step1SetUp({ onStart }) {
                     initial={{ x: 80, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ duration: 0.7 }}
-                    className="p-6 sm:p-10 lg:p-12 bg-white">
+                    className="p-6 sm:p-10 lg:p-12 bg-surface">
 
-                    <h2 className='text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-6 sm:mb-8'>
+                    <h2 className='text-xl sm:text-2xl lg:text-3xl font-bold text-ink mb-6 sm:mb-8'>
                         Interview SetUp
                     </h2>
 
@@ -166,19 +166,19 @@ function Step1SetUp({ onStart }) {
                     <div className='space-y-6'>
 
                         <div className='relative'>
-                            <FaUserTie className='absolute top-4 left-4 text-gray-400' />
+                            <FaUserTie className='absolute top-4 left-4 text-faint' />
 
                             <input type='text' placeholder='Enter role'
-                                className='w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none transition'
+                                className='w-full pl-12 pr-4 py-3 border border-line rounded-xl focus:ring-2 focus:ring-accent/40 focus:border-line-strong outline-none transition'
                                 onChange={(e) => setRole(e.target.value)} value={role} />
                         </div>
 
 
                         <div className='relative'>
-                            <FaBriefcase className='absolute top-4 left-4 text-gray-400' />
+                            <FaBriefcase className='absolute top-4 left-4 text-faint' />
 
                             <input type='text' placeholder='Experience (e.g. 2 years)'
-                                className='w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none transition'
+                                className='w-full pl-12 pr-4 py-3 border border-line rounded-xl focus:ring-2 focus:ring-accent/40 focus:border-line-strong outline-none transition'
                                 onChange={(e) => setExperience(e.target.value)} value={experience} />
 
 
@@ -187,7 +187,7 @@ function Step1SetUp({ onStart }) {
 
                         <select value={mode}
                             onChange={(e) => setMode(e.target.value)}
-                            className='w-full py-3 px-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none transition'>
+                            className='w-full py-3 px-4 border border-line rounded-xl focus:ring-2 focus:ring-accent/40 focus:border-line-strong outline-none transition'>
 
                             <option value="Technical">Technical Interview</option>
                             <option value="HR">HR Interview</option>
@@ -198,9 +198,9 @@ function Step1SetUp({ onStart }) {
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
                                 onClick={() => document.getElementById("resumeUpload").click()}
-                                className='border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-green-500 hover:bg-green-50 transition'>
+                                className='border-2 border-dashed border-line-strong rounded-xl p-8 text-center cursor-pointer hover:border-accent hover:bg-accent-soft transition'>
 
-                                <FaFileUpload className='text-4xl mx-auto text-green-600 mb-3' />
+                                <FaFileUpload className='text-4xl mx-auto text-accent mb-3' />
 
                                 <input type="file"
                                     accept="application/pdf"
@@ -208,12 +208,12 @@ function Step1SetUp({ onStart }) {
                                     className='hidden'
                                     onChange={(e) => handleSelectResume(e.target.files[0])} />
 
-                                <p className='text-gray-600 font-medium'>
+                                <p className='text-muted font-medium'>
                                     {resumeFile ? resumeFile.name : "Click to upload resume (Optional)"}
                                 </p>
 
                                 {analyzing && (
-                                    <p className='mt-3 text-sm text-gray-500'>
+                                    <p className='mt-3 text-sm text-muted'>
                                         Reading your resume...
                                     </p>
                                 )}
@@ -227,7 +227,7 @@ function Step1SetUp({ onStart }) {
                                                 handleUploadResume()
                                             }}
 
-                                            className='bg-gray-900 text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition'>
+                                            className='bg-ink text-on-ink px-5 py-2 rounded-lg hover:bg-ink/90 transition'>
                                             Retry Analysis
                                         </motion.button>
 
@@ -236,7 +236,7 @@ function Step1SetUp({ onStart }) {
                                                 e.stopPropagation();
                                                 setResumeSkipped(true);
                                             }}
-                                            className='text-sm text-gray-500 underline hover:text-gray-700 transition'>
+                                            className='text-sm text-muted underline hover:text-ink transition'>
                                             Continue without resume
                                         </button>
                                     </div>
@@ -251,16 +251,16 @@ function Step1SetUp({ onStart }) {
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className='bg-gray-50 border border-gray-200 rounded-xl p-5 space-y-4'>
-                                <h3 className='text-lg font-semibold text-gray-800'>
+                                className='bg-raised border border-line rounded-xl p-5 space-y-4'>
+                                <h3 className='text-lg font-semibold text-ink'>
                                     Resume Analysis Result</h3>
 
                                 {projects.length > 0 && (
                                     <div>
-                                        <p className='font-medium text-gray-700 mb-1'>
+                                        <p className='font-medium text-ink mb-1'>
                                             Projects:</p>
 
-                                        <ul className='list-disc list-inside text-gray-600 space-y-1'>
+                                        <ul className='list-disc list-inside text-muted space-y-1'>
                                             {projects.map((p, i) => (
                                                 <li key={i}>{p}</li>
                                             ))}
@@ -270,12 +270,12 @@ function Step1SetUp({ onStart }) {
 
                                 {skills.length > 0 && (
                                     <div>
-                                        <p className='font-medium text-gray-700 mb-1'>
+                                        <p className='font-medium text-ink mb-1'>
                                             Skills:</p>
 
                                         <div className='flex flex-wrap gap-2'>
                                             {skills.map((s, i) => (
-                                                <span key={i} className='bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm'>{s}</span>
+                                                <span key={i} className='bg-accent-soft text-accent px-3 py-1 rounded-full text-sm'>{s}</span>
                                             ))}
                                         </div>
                                     </div>
@@ -288,7 +288,7 @@ function Step1SetUp({ onStart }) {
                         <Alert message={error} onClose={() => setError("")} />
 
                         {awaitingAnalysis && !analyzing && (
-                            <p className='text-sm text-amber-600'>
+                            <p className='text-sm text-warn'>
                                 Your resume hasn't been read yet. Retry the analysis so the questions
                                 match it, or continue without it.
                             </p>
@@ -299,7 +299,7 @@ function Step1SetUp({ onStart }) {
                             disabled={!role || !experience || loading || awaitingAnalysis}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.95 }}
-                            className='w-full disabled:bg-gray-600 disabled:cursor-not-allowed bg-green-600 hover:bg-green-700 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md'>
+                            className='w-full disabled:opacity-50 disabled:cursor-not-allowed bg-accent hover:bg-accent/90 text-on-ink py-3 rounded-full text-lg font-semibold transition duration-300'>
                             {loading ? "Starting..." : analyzing ? "Reading resume..." : "Start Interview"}
 
 

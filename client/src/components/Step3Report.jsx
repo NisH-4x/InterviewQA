@@ -8,14 +8,30 @@ import jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
 
 /**
+ * Recharts and react-circular-progressbar want concrete colour values, so the
+ * tokens in index.css can't reach them. These mirror that file — if a colour
+ * changes there, change it here too.
+ */
+const CHART = {
+  accent: "#34d399",
+  warn: "#fbbf24",
+  danger: "#f87171",
+  grid: "#1e1e22",
+  cursor: "#34343c",
+  axis: "#6e6e78",
+  surface: "#0b0b0d",
+  ink: "#f7f7f8",
+}
+
+/**
  * Scores are out of 10 throughout. One scale, three bands — used for the ring,
  * the skill bars and the per-question badges so a number means the same thing
  * wherever it appears.
  */
 const toneFor = (value) => {
-  if (value >= 8) return { text: "text-accent", soft: "bg-accent-soft", bar: "bg-accent", hex: "#059669" }
-  if (value >= 5) return { text: "text-amber-600", soft: "bg-amber-50", bar: "bg-amber-500", hex: "#d97706" }
-  return { text: "text-red-600", soft: "bg-red-50", bar: "bg-red-500", hex: "#dc2626" }
+  if (value >= 8) return { text: "text-accent", soft: "bg-accent-soft", bar: "bg-accent", hex: CHART.accent }
+  if (value >= 5) return { text: "text-warn", soft: "bg-warn-soft", bar: "bg-warn", hex: CHART.warn }
+  return { text: "text-danger", soft: "bg-danger-soft", bar: "bg-danger", hex: CHART.danger }
 }
 
 const VERDICTS = [
@@ -198,7 +214,7 @@ function Step3Report({ report }) {
 
           <button
             onClick={downloadPDF}
-            className='group h-11 px-5 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center justify-center gap-2 shrink-0'
+            className='group h-11 px-5 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center justify-center gap-2 shrink-0'
           >
             <FiDownload size={15} />
             Download PDF
@@ -226,8 +242,8 @@ function Step3Report({ report }) {
                   styles={buildStyles({
                     textSize: "28px",
                     pathColor: overallTone.hex,
-                    textColor: "#09090b",
-                    trailColor: "#ececee",
+                    textColor: CHART.ink,
+                    trailColor: CHART.grid,
                     pathTransitionDuration: 0.8,
                   })}
                 />
@@ -295,41 +311,43 @@ function Step3Report({ report }) {
                   <AreaChart data={questionScoreData} margin={{ top: 4, right: 4, bottom: 0, left: -24 }}>
                     <defs>
                       <linearGradient id='scoreFill' x1='0' y1='0' x2='0' y2='1'>
-                        <stop offset='0%' stopColor='#059669' stopOpacity={0.18} />
-                        <stop offset='100%' stopColor='#059669' stopOpacity={0} />
+                        <stop offset='0%' stopColor={CHART.accent} stopOpacity={0.22} />
+                        <stop offset='100%' stopColor={CHART.accent} stopOpacity={0} />
                       </linearGradient>
                     </defs>
 
-                    <CartesianGrid stroke='#ececee' vertical={false} />
+                    <CartesianGrid stroke={CHART.grid} vertical={false} />
                     <XAxis
                       dataKey="name"
                       tickLine={false}
                       axisLine={false}
-                      tick={{ fill: '#a1a1aa', fontSize: 12 }}
+                      tick={{ fill: CHART.axis, fontSize: 12 }}
                     />
                     <YAxis
                       domain={[0, 10]}
                       ticks={[0, 5, 10]}
                       tickLine={false}
                       axisLine={false}
-                      tick={{ fill: '#a1a1aa', fontSize: 12 }}
+                      tick={{ fill: CHART.axis, fontSize: 12 }}
                     />
                     <Tooltip
-                      cursor={{ stroke: '#d9d9de' }}
+                      cursor={{ stroke: CHART.cursor }}
                       contentStyle={{
                         borderRadius: 10,
-                        border: '1px solid #ececee',
+                        border: `1px solid ${CHART.grid}`,
+                        backgroundColor: CHART.surface,
+                        color: CHART.ink,
                         fontSize: 13,
-                        boxShadow: '0 4px 16px rgb(0 0 0 / 0.06)',
+                        boxShadow: '0 8px 28px rgb(0 0 0 / 0.6)',
                       }}
                     />
                     <Area
                       type="monotone"
                       dataKey="score"
-                      stroke="#059669"
+                      stroke={CHART.accent}
                       fill="url(#scoreFill)"
                       strokeWidth={2}
-                      dot={{ r: 3, fill: '#059669', strokeWidth: 0 }}
+                      dot={{ r: 3, fill: CHART.accent, strokeWidth: 0 }}
                       activeDot={{ r: 5 }}
                     />
                   </AreaChart>

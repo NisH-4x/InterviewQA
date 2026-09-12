@@ -83,7 +83,7 @@ function Home() {
   // Signed-out visitors go to /auth and come straight back to the interview.
   const startInterview = () => {
     if (!userData) {
-      navigate("/auth", { state: { from: { pathname: "/interview" } } })
+      navigate("/login", { state: { from: { pathname: "/interview" } } })
       return
     }
     navigate("/interview")
@@ -128,7 +128,7 @@ function Home() {
             <div className='flex flex-wrap justify-center gap-3 mt-10'>
               <button
                 onClick={startInterview}
-                className='group h-11 px-6 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center gap-2'
+                className='group h-11 px-6 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center gap-2'
               >
                 {userData ? "Start interview" : "Start free"}
                 <FiArrowRight size={15} className='group-hover:translate-x-0.5 transition-transform' />
@@ -254,25 +254,35 @@ function Home() {
 
         {/* Closing CTA */}
         <section className='max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-28'>
+          {/* This band used to invert — a near-black panel lifting off a light
+              page. On the dark palette that trick is gone, so the emphasis now
+              comes from a raised surface and a faint accent halo instead. */}
           <motion.div
             {...reveal}
-            className='bg-ink text-white rounded-3xl px-8 py-16 md:py-20 text-center'
+            className='relative overflow-hidden bg-raised border border-line rounded-3xl px-8 py-16 md:py-20 text-center'
           >
-            <h2 className='text-[24px] sm:text-[28px] md:text-[40px] font-semibold tracking-display max-w-xl mx-auto leading-[1.15]'>
-              Your next interview shouldn't be your first attempt
-            </h2>
-            <p className='text-white/60 mt-5 max-w-md mx-auto text-[15px]'>
-              Start with 100 free credits — enough for two full interviews with
-              scoring and a report.
-            </p>
+            <div
+              aria-hidden='true'
+              className='pointer-events-none absolute -top-1/2 left-1/2 -translate-x-1/2 w-[38rem] h-[38rem] rounded-full bg-accent/10 blur-3xl'
+            />
 
-            <button
-              onClick={startInterview}
-              className='group h-11 px-6 bg-white text-ink text-sm font-medium rounded-lg hover:bg-white/90 transition inline-flex items-center gap-2 mt-9'
-            >
-              {userData ? "Start interview" : "Start free"}
-              <FiArrowRight size={15} className='group-hover:translate-x-0.5 transition-transform' />
-            </button>
+            <div className='relative'>
+              <h2 className='text-[24px] sm:text-[28px] md:text-[40px] font-semibold tracking-display max-w-xl mx-auto leading-[1.15]'>
+                Your next interview shouldn't be your first attempt
+              </h2>
+              <p className='text-muted mt-5 max-w-md mx-auto text-[15px]'>
+                Start with 100 free credits — enough for two full interviews with
+                scoring and a report.
+              </p>
+
+              <button
+                onClick={startInterview}
+                className='group h-11 px-6 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center gap-2 mt-9'
+              >
+                {userData ? "Start interview" : "Start free"}
+                <FiArrowRight size={15} className='group-hover:translate-x-0.5 transition-transform' />
+              </button>
+            </div>
           </motion.div>
         </section>
       </main>

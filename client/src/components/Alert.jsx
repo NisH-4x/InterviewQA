@@ -3,16 +3,16 @@ import { FiAlertCircle, FiCheckCircle, FiInfo, FiX } from 'react-icons/fi'
 
 const VARIANTS = {
     error: {
-        wrapper: 'bg-red-50 border-red-200 text-red-700',
-        icon: <FiAlertCircle size={18} className='text-red-500 shrink-0 mt-0.5' />,
+        wrapper: 'bg-danger-soft border-danger/30 text-danger',
+        icon: <FiAlertCircle size={18} className='text-danger shrink-0 mt-0.5' />,
     },
     success: {
-        wrapper: 'bg-emerald-50 border-emerald-200 text-emerald-700',
-        icon: <FiCheckCircle size={18} className='text-emerald-600 shrink-0 mt-0.5' />,
+        wrapper: 'bg-accent-soft border-accent/30 text-accent',
+        icon: <FiCheckCircle size={18} className='text-accent shrink-0 mt-0.5' />,
     },
     info: {
-        wrapper: 'bg-gray-50 border-gray-200 text-gray-700',
-        icon: <FiInfo size={18} className='text-gray-500 shrink-0 mt-0.5' />,
+        wrapper: 'bg-raised border-line text-muted',
+        icon: <FiInfo size={18} className='text-faint shrink-0 mt-0.5' />,
     },
 }
 

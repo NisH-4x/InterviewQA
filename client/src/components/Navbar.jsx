@@ -75,9 +75,9 @@ function Navbar() {
     }
 
     // Send the user back where they were once they finish signing in.
-    const goToAuth = () => {
+    const goToAuth = (path = "/login") => () => {
         setMobileOpen(false)
-        navigate("/auth", { state: { from: location } })
+        navigate(path, { state: { from: location } })
     }
 
     return (
@@ -88,7 +88,7 @@ function Navbar() {
 
                 <div className='flex items-center gap-5 min-w-0'>
                     <Link to='/' className='flex items-center gap-2.5 shrink-0'>
-                        <div className='bg-ink text-white w-8 h-8 rounded-lg flex items-center justify-center'>
+                        <div className='bg-ink text-on-ink w-8 h-8 rounded-lg flex items-center justify-center'>
                             <BsRobot size={16} />
                         </div>
                         <span className='font-semibold tracking-display'>Intervexa</span>
@@ -131,7 +131,7 @@ function Navbar() {
                                     aria-expanded={menuOpen}
                                     className='flex items-center gap-1.5 pl-1 pr-2 h-9 rounded-lg hover:bg-raised transition'
                                 >
-                                    <span className='w-7 h-7 bg-ink text-white rounded-md overflow-hidden flex items-center justify-center text-xs font-semibold'>
+                                    <span className='w-7 h-7 bg-ink text-on-ink rounded-md overflow-hidden flex items-center justify-center text-xs font-semibold'>
                                         {userData.avatar
                                             ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
                                             : userData.name?.slice(0, 1).toUpperCase()}
@@ -148,7 +148,7 @@ function Navbar() {
                                         className='absolute right-0 mt-2 w-56 bg-surface border border-line rounded-xl shadow-lg shadow-black/5 p-1.5'
                                     >
                                         <div className='px-2.5 py-2 border-b border-line mb-1.5 flex items-center gap-2.5'>
-                                            <span className='w-8 h-8 bg-ink text-white rounded-lg overflow-hidden flex items-center justify-center text-xs font-semibold shrink-0'>
+                                            <span className='w-8 h-8 bg-ink text-on-ink rounded-lg overflow-hidden flex items-center justify-center text-xs font-semibold shrink-0'>
                                                 {userData.avatar
                                                     ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
                                                     : userData.name?.slice(0, 1).toUpperCase()}
@@ -170,7 +170,7 @@ function Navbar() {
                                         <button
                                             onClick={handleLogout}
                                             role='menuitem'
-                                            className='w-full text-left px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition flex items-center gap-2 text-red-600'
+                                            className='w-full text-left px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition flex items-center gap-2 text-danger'
                                         >
                                             <HiOutlineLogout size={15} />
                                             Sign out
@@ -180,12 +180,20 @@ function Navbar() {
                             </div>
                         </>
                     ) : (
-                        <button
-                            onClick={goToAuth}
-                            className='hidden md:block h-10 px-5 bg-ink text-white text-sm font-medium rounded-xl hover:bg-ink/90 transition'
-                        >
-                            Login / Sign up
-                        </button>
+                        <div className='hidden md:flex items-center gap-1'>
+                            <button
+                                onClick={goToAuth("/login")}
+                                className='h-10 px-4 text-sm text-muted hover:text-ink transition'
+                            >
+                                Sign in
+                            </button>
+                            <button
+                                onClick={goToAuth("/signup")}
+                                className='h-10 px-5 bg-ink text-on-ink text-sm font-medium rounded-xl hover:bg-ink/90 transition'
+                            >
+                                Create account
+                            </button>
+                        </div>
                     )}
 
                     {/* Mobile trigger. Below md the links above are hidden, so
@@ -231,19 +239,27 @@ function Navbar() {
 
                                 <button
                                     onClick={handleLogout}
-                                    className='w-full text-left px-1 py-3 text-[15px] text-red-600 flex items-center gap-2'
+                                    className='w-full text-left px-1 py-3 text-[15px] text-danger flex items-center gap-2'
                                 >
                                     <HiOutlineLogout size={16} />
                                     Sign out
                                 </button>
                             </>
                         ) : (
-                            <button
-                                onClick={goToAuth}
-                                className='w-full h-11 mt-3 bg-ink text-white text-sm font-medium rounded-xl'
-                            >
-                                Login / Sign up
-                            </button>
+                            <div className='pt-3 space-y-2'>
+                                <button
+                                    onClick={goToAuth("/signup")}
+                                    className='w-full h-11 bg-ink text-on-ink text-sm font-medium rounded-xl'
+                                >
+                                    Create account
+                                </button>
+                                <button
+                                    onClick={goToAuth("/login")}
+                                    className='w-full h-11 border border-line text-sm font-medium rounded-xl'
+                                >
+                                    Sign in
+                                </button>
+                            </div>
                         )}
                     </div>
                 </motion.div>

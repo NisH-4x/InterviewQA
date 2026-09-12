@@ -42,7 +42,7 @@ function InterviewReport() {
 
             <button
               onClick={() => navigate("/history")}
-              className='h-11 px-5 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition'
+              className='h-11 px-5 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition'
             >
               Back to history
             </button>

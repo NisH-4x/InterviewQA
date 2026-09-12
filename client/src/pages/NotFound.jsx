@@ -27,7 +27,7 @@ function NotFound() {
                     <div className='flex flex-wrap justify-center gap-3'>
                         <Link
                             to='/'
-                            className='h-11 px-5 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center'
+                            className='h-11 px-5 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center'
                         >
                             Back to home
                         </Link>

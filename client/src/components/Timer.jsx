@@ -10,9 +10,9 @@ function Timer({ timeLeft, totalTime }) {
         text={`${timeLeft}s`}
         styles={buildStyles({
           textSize: "28px",
-          pathColor: "#10b981",
-          textColor: "#ef4444",
-          trailColor: "#e5e7eb",
+          pathColor: "#34d399",
+          textColor: "#f87171",
+          trailColor: "#1e1e22",
         })}
         />
       

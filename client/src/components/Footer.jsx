@@ -15,7 +15,7 @@ function Footer() {
 
         <div className='max-w-sm'>
           <Link to='/' className='flex items-center gap-2.5 mb-3'>
-            <div className='bg-ink text-white w-7 h-7 rounded-lg flex items-center justify-center'>
+            <div className='bg-ink text-on-ink w-7 h-7 rounded-lg flex items-center justify-center'>
               <BsRobot size={14} />
             </div>
             <span className='font-semibold tracking-display text-sm'>Intervexa</span>
