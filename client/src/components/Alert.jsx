@@ -3,16 +3,16 @@ import { FiAlertCircle, FiCheckCircle, FiInfo, FiX } from 'react-icons/fi'
 
 const VARIANTS = {
     error: {
-        wrapper: 'bg-danger-soft border-danger/30 text-danger',
-        icon: <FiAlertCircle size={18} className='text-danger shrink-0 mt-0.5' />,
+        wrap: 'bg-danger-soft border-danger/20',
+        icon: <FiAlertCircle size={17} className='text-danger shrink-0 mt-px' />,
     },
     success: {
-        wrapper: 'bg-accent-soft border-accent/30 text-accent',
-        icon: <FiCheckCircle size={18} className='text-accent shrink-0 mt-0.5' />,
+        wrap: 'bg-good-soft border-good/20',
+        icon: <FiCheckCircle size={17} className='text-good shrink-0 mt-px' />,
     },
     info: {
-        wrapper: 'bg-raised border-line text-muted',
-        icon: <FiInfo size={18} className='text-faint shrink-0 mt-0.5' />,
+        wrap: 'bg-raised border-line',
+        icon: <FiInfo size={17} className='text-faint shrink-0 mt-px' />,
     },
 }
 
@@ -23,24 +23,25 @@ const VARIANTS = {
 function Alert({ message, variant = 'error', onClose, className = '' }) {
     if (!message) return null
 
-    const { wrapper, icon } = VARIANTS[variant] ?? VARIANTS.error
+    const { wrap, icon } = VARIANTS[variant] ?? VARIANTS.error
 
     return (
         <div
             role={variant === 'error' ? 'alert' : 'status'}
-            className={`flex items-start gap-3 border rounded-xl px-4 py-3 text-sm ${wrapper} ${className}`}
+            className={`flex items-start gap-3 border rounded-2xl px-4 py-3.5 text-sm ${wrap} ${className}`}
         >
             {icon}
-            <p className='flex-1 leading-relaxed'>{message}</p>
+
+            <p className='flex-1 leading-relaxed font-medium text-ink/85'>{message}</p>
 
             {onClose && (
                 <button
                     type='button'
                     onClick={onClose}
                     aria-label='Dismiss'
-                    className='shrink-0 opacity-60 hover:opacity-100 transition'
+                    className='shrink-0 -m-2 p-2 text-faint hover:text-ink transition-colors'
                 >
-                    <FiX size={16} />
+                    <FiX size={15} />
                 </button>
             )}
         </div>

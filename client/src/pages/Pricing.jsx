@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { FiCheck, FiArrowRight } from 'react-icons/fi'
+import { FiArrowRight, FiCheck, FiChevronDown } from 'react-icons/fi'
+import { BsStars } from 'react-icons/bs'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from "motion/react";
 import api from '../utils/api';
@@ -41,14 +42,16 @@ const PLANS = [
   },
 ]
 
-// Identical across tiers by design — say so plainly rather than padding the
-// cheaper plans with fake limitations.
+// Identical across tiers by design. Printed once, under the plans, rather than
+// repeated in all three columns — three identical tick lists is the shape of a
+// page padding out differences that don't exist, and this product has none.
 const FEATURES = [
   "Voice interview with an AI interviewer",
   "Resume-aware question generation",
   "Per-answer scoring and feedback",
   "Downloadable PDF report",
   "Full interview history and analytics",
+  "Credits that never expire",
 ]
 
 const FAQS = [
@@ -80,6 +83,10 @@ function Pricing() {
   const [serverPlans, setServerPlans] = useState({});
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  // Only one answer open at a time — an accordion where everything can be open
+  // at once is just a list with extra clicks.
+  const [openFaq, setOpenFaq] = useState(0);
 
   // The server owns the price list; fetch it so the cards can't drift out of
   // sync with what an order actually costs.
@@ -146,7 +153,8 @@ function Pricing() {
           },
         },
         theme: {
-          color: "#059669",
+          // Razorpay's own chrome, matched to --color-accent.
+          color: "#9810fa",
         },
       }
 
@@ -168,42 +176,54 @@ function Pricing() {
 
   return (
     <div className='min-h-screen flex flex-col'>
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-x-0 top-0 h-[620px] -z-10 bg-grid bg-grid-fade'
+      />
+
       <Navbar />
 
       <main className='flex-1'>
-        <section className='max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-12 sm:pb-16 text-center'>
+
+        {/* ============================== MASTHEAD ============================== */}
+        <section className='max-w-4xl mx-auto px-5 sm:px-6 pt-16 pb-14 md:pt-20 text-center'>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className='eyebrow mb-4'>Pricing</p>
-            <h1 className='text-[28px] sm:text-[36px] md:text-[52px] font-semibold tracking-display leading-[1.1]'>
-              Pay for interviews, not a subscription
+            <span className='badge'>
+              <BsStars size={14} className='text-accent' />
+              Pricing
+            </span>
+
+            <h1 className='display display-1 mt-7'>
+              Pay for interviews,
+              <br />
+              <span className='gradient-text'>not a subscription</span>
             </h1>
-            <p className='text-muted mt-4 sm:mt-5 max-w-lg mx-auto text-[15px] sm:text-[17px] leading-relaxed'>
-              Every plan includes every feature. The only thing that changes is
-              how many interviews you get.
+
+            <p className='text-[17px] leading-relaxed max-w-lg mx-auto mt-6'>
+              Every plan includes every feature. The only thing that changes is how
+              many interviews you get.
             </p>
 
             {userData && (
-              <p className='text-sm text-muted mt-6'>
-                You currently have{" "}
-                <span className='font-medium text-ink tabular-nums'>{userData.credits ?? 0}</span>{" "}
-                credits.
+              <p className='inline-flex items-center gap-2 h-9 px-4 rounded-full bg-accent-soft text-accent text-sm font-bold mt-7'>
+                {userData.credits ?? 0} credits on your account
               </p>
             )}
           </motion.div>
         </section>
 
-        <div className='max-w-6xl mx-auto px-4 sm:px-6 space-y-3 mb-8'>
+        <div className='max-w-6xl mx-auto px-5 sm:px-6 space-y-3'>
           <Alert message={error} onClose={() => setError("")} />
           <Alert message={success} variant='success' />
         </div>
 
-        {/* Plans */}
-        <section className='max-w-5xl mx-auto px-4 sm:px-6 pb-20'>
-          <div className='grid md:grid-cols-3 gap-5 items-start'>
+        {/* ================================ PLANS ================================ */}
+        <section className='max-w-6xl mx-auto px-5 sm:px-6 py-12 md:py-16'>
+          <div className='grid md:grid-cols-3 gap-6 items-start'>
             {PLANS.map((plan, index) => {
               // Prefer the server's authoritative price and credits when loaded.
               const authoritative = serverPlans[plan.id]
@@ -217,58 +237,48 @@ function Pricing() {
                   key={plan.id}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.08 }}
-                  className={`relative rounded-2xl p-6 sm:p-7 flex flex-col ${
+                  transition={{ duration: 0.45, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                  className={`relative rounded-3xl p-7 sm:p-8 flex flex-col ${
                     featured
-                      ? "bg-raised border border-accent/40 ring-1 ring-accent/15 md:-mt-4 md:pb-11"
-                      : "bg-surface border border-line"
+                      ? "bg-white border-2 border-accent shadow-[0_24px_60px_-28px_rgb(152_16_250/0.45)] md:-mt-4 md:pb-12"
+                      : "card"
                   }`}
                 >
                   {plan.badge && (
-                    <span className='absolute top-7 right-7 text-[11px] font-medium bg-accent text-on-ink px-2.5 py-1 rounded-full'>
+                    <span className='absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-white text-xs font-bold bg-gradient-to-r from-grad-from to-grad-to whitespace-nowrap'>
+                      <BsStars size={11} />
                       {plan.badge}
                     </span>
                   )}
 
-                  <h2 className='font-semibold'>
+                  <h2 className='text-sm font-bold uppercase tracking-wider text-accent'>
                     {plan.name}
                   </h2>
-                  <p className='text-sm mt-1.5 text-muted'>
-                    {plan.tagline}
-                  </p>
 
-                  <div className='mt-7 flex items-baseline gap-1.5'>
-                    <span className='text-[40px] font-semibold tracking-display leading-none'>
-                      {price}
-                    </span>
-                    {!plan.default && (
-                      <span className='text-sm text-faint'>
-                        one-time
-                      </span>
-                    )}
+                  <div className='mt-4 flex items-baseline gap-2'>
+                    <span className='display text-[46px] leading-none tabular-nums'>{price}</span>
+                    {!plan.default && <span className='text-sm font-semibold text-faint'>one-time</span>}
                   </div>
 
-                  <p className='text-sm mt-3 text-muted'>
-                    <span className='font-medium tabular-nums'>{credits}</span> credits
-                    <span className='text-faint'>
-                      {" · "}{plan.interviews}
-                    </span>
+                  <p className='text-sm mt-4'>
+                    <span className='font-bold text-ink tabular-nums'>{credits}</span> credits
+                    <span className='text-faint'>{" · "}{plan.interviews}</span>
                   </p>
 
+                  <p className='text-sm leading-relaxed mt-2 mb-8 flex-1'>{plan.tagline}</p>
+
                   {plan.default ? (
-                    <div
-                      className='w-full h-11 mt-7 rounded-lg border border-line text-sm font-medium flex items-center justify-center text-muted'
-                    >
+                    <div className='w-full h-12 rounded-full bg-raised text-faint text-[15px] font-bold grid place-items-center'>
                       {userData ? "Already active" : "Included on sign-up"}
                     </div>
                   ) : (
                     <button
                       onClick={() => handlePayment(plan)}
                       disabled={loadingPlan === plan.id}
-                      className={`group w-full h-11 mt-7 rounded-lg text-sm font-medium transition inline-flex items-center justify-center gap-2 disabled:opacity-60 ${
+                      className={`group w-full h-12 rounded-full text-[15px] font-bold transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60 ${
                         featured
-                          ? "bg-accent text-on-ink hover:bg-accent/90"
-                          : "bg-ink text-on-ink hover:bg-ink/90"
+                          ? "text-white bg-gradient-to-r from-grad-from to-grad-via hover:opacity-90"
+                          : "bg-accent hover:bg-accent-hover text-white"
                       }`}
                     >
                       {loadingPlan === plan.id
@@ -279,46 +289,96 @@ function Pricing() {
                       )}
                     </button>
                   )}
-
-                  <ul className='mt-8 pt-7 border-t border-line space-y-3'>
-                    {FEATURES.map((feature) => (
-                      <li key={feature} className='flex items-start gap-2.5 text-sm'>
-                        <FiCheck
-                          size={15}
-                          className='mt-0.5 shrink-0 text-accent'
-                        />
-                        <span className='text-muted'>
-                          {feature}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
                 </motion.div>
               )
             })}
           </div>
 
-          <p className='text-center text-xs text-faint mt-8'>
-            Payments are processed by Razorpay. Card details never touch our servers.
+          {/* Stated once, under the plans it applies to. */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.45 }}
+            className='card rounded-3xl p-7 sm:p-9 mt-8'
+          >
+            <h3 className='display text-[20px] mb-6'>Included in every plan</h3>
+
+            <ul className='grid sm:grid-cols-2 gap-x-10 gap-y-3.5'>
+              {FEATURES.map((feature) => (
+                <li key={feature} className='flex items-start gap-3 text-[15px]'>
+                  <span className='w-5 h-5 mt-0.5 shrink-0 rounded-full bg-good-soft text-good grid place-items-center'>
+                    <FiCheck size={12} strokeWidth={3} />
+                  </span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+
+          <p className='text-center text-sm text-faint mt-8'>
+            Payments processed by Razorpay. Card details never touch our servers.
           </p>
         </section>
 
-        {/* FAQ */}
-        <section className='border-t border-line bg-surface'>
-          <div className='max-w-3xl mx-auto px-4 sm:px-6 py-20'>
-            <p className='eyebrow mb-3'>Questions</p>
-            <h2 className='text-[28px] md:text-[36px] font-semibold tracking-display mb-12'>
-              Before you buy
-            </h2>
+        {/* ================================= FAQ ================================= */}
+        <section className='border-t border-line bg-raised'>
+          <div className='max-w-5xl mx-auto px-5 sm:px-6 py-20 md:py-24'>
+            <div className='grid md:grid-cols-12 gap-10'>
+              <div className='md:col-span-5'>
+                <span className='badge'>FAQ</span>
 
-            <dl className='divide-y divide-line border-t border-b border-line'>
-              {FAQS.map((faq) => (
-                <div key={faq.q} className='py-6 grid md:grid-cols-3 gap-3'>
-                  <dt className='font-medium text-[15px] md:col-span-1'>{faq.q}</dt>
-                  <dd className='text-sm text-muted leading-relaxed md:col-span-2'>{faq.a}</dd>
-                </div>
-              ))}
-            </dl>
+                <h2 className='display display-2 mt-6'>
+                  Common questions
+                  <br />
+                  <span className='gradient-text'>before you buy</span>
+                </h2>
+
+                <p className='text-[15px] leading-relaxed mt-5 max-w-xs'>
+                  Everything about how credits work and what happens if something
+                  goes wrong.
+                </p>
+              </div>
+
+              <div className='md:col-span-7 space-y-3'>
+                {FAQS.map((faq, index) => {
+                  const isOpen = openFaq === index
+
+                  return (
+                    <div key={faq.q} className='card overflow-hidden'>
+                      <h3>
+                        <button
+                          type='button'
+                          onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                          aria-expanded={isOpen}
+                          className='w-full flex items-center justify-between gap-4 text-left px-5 py-4.5 hover:bg-raised transition-colors'
+                        >
+                          <span className='text-[15px] font-bold text-ink'>{faq.q}</span>
+                          <FiChevronDown
+                            size={18}
+                            className={`shrink-0 text-faint transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                      </h3>
+
+                      {/* Rendered only when open. A CSS height transition on an
+                          auto-height panel needs a measured height, and getting
+                          that wrong leaves the answer clipped — this is the
+                          version that is always correct. */}
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <p className='px-5 pb-5 text-[15px] leading-relaxed'>{faq.a}</p>
+                        </motion.div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
           </div>
         </section>
       </main>

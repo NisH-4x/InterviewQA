@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { motion } from "motion/react"
-import { BsRobot } from "react-icons/bs";
 import { HiOutlineLogout } from "react-icons/hi";
 import { FiChevronDown, FiMenu, FiX } from "react-icons/fi";
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import api, { clearToken } from '../utils/api';
 import { setUserData } from '../redux/userSlice';
+import Wordmark from './Wordmark';
 
 const NAV_LINKS = [
     { to: "/interview", label: "Interview" },
@@ -80,18 +80,26 @@ function Navbar() {
         navigate(path, { state: { from: location } })
     }
 
+    const initial = userData?.name?.slice(0, 1).toUpperCase()
+
+    const avatar = (size, text = 'text-xs') => (
+        <span className={`${size} ${text} rounded-full overflow-hidden shrink-0 grid place-items-center font-bold text-white bg-gradient-to-br from-grad-from to-grad-to`}>
+            {userData?.avatar
+                ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
+                : initial}
+        </span>
+    )
+
     return (
-        // Transparent wrapper: the page background (and its grid) runs straight
-        // underneath, so the pill reads as floating rather than as a bar.
+        // A pill floating clear of the page rather than a bar pinned to its top
+        // edge — the page background runs underneath it, which is what keeps the
+        // hero's grid reading as continuous behind the header.
         <header className='sticky top-0 z-50 pt-4 px-4'>
-            <nav className='max-w-5xl mx-auto h-16 pl-5 pr-3 flex items-center justify-between gap-3 bg-surface/90 backdrop-blur-md border border-line rounded-2xl shadow-sm shadow-black/[0.03]'>
+            <nav className='max-w-5xl mx-auto h-16 pl-5 pr-3 flex items-center justify-between gap-4 bg-white/85 backdrop-blur-md border border-line rounded-2xl shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)]'>
 
                 <div className='flex items-center gap-5 min-w-0'>
-                    <Link to='/' className='flex items-center gap-2.5 shrink-0'>
-                        <div className='bg-ink text-on-ink w-8 h-8 rounded-lg flex items-center justify-center'>
-                            <BsRobot size={16} />
-                        </div>
-                        <span className='font-semibold tracking-display'>Intervexa</span>
+                    <Link to='/' className='shrink-0 py-1 hover:opacity-80 transition-opacity'>
+                        <Wordmark />
                     </Link>
 
                     <span className='hidden md:block w-px h-6 bg-line' />
@@ -101,8 +109,10 @@ function Navbar() {
                             <NavLink
                                 key={link.to}
                                 to={link.to}
-                                className={({ isActive }) => `px-3 py-2 text-sm rounded-lg transition ${
-                                    isActive ? "text-ink font-medium" : "text-muted hover:text-ink"
+                                className={({ isActive }) => `px-3 py-2 text-sm font-semibold rounded-lg transition-colors ${
+                                    isActive
+                                        ? "text-accent bg-accent-soft"
+                                        : "text-muted hover:text-ink hover:bg-raised"
                                 }`}
                             >
                                 {link.label}
@@ -117,11 +127,10 @@ function Navbar() {
                             <Link
                                 to='/pricing'
                                 title='Credits remaining'
-                                className='hidden sm:flex items-center gap-2 h-9 px-3.5 rounded-lg border border-line hover:border-line-strong transition text-sm'
+                                className='hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-accent-soft text-accent text-sm font-bold hover:bg-accent-ring transition-colors'
                             >
-                                <span className='w-1.5 h-1.5 rounded-full bg-accent' />
-                                <span className='font-medium tabular-nums'>{userData.credits ?? 0}</span>
-                                <span className='text-muted'>credits</span>
+                                {userData.credits ?? 0}
+                                <span className='font-semibold text-accent/70'>credits</span>
                             </Link>
 
                             <div className='relative hidden md:block' ref={menuRef}>
@@ -129,14 +138,10 @@ function Navbar() {
                                     onClick={() => setMenuOpen((open) => !open)}
                                     aria-haspopup='menu'
                                     aria-expanded={menuOpen}
-                                    className='flex items-center gap-1.5 pl-1 pr-2 h-9 rounded-lg hover:bg-raised transition'
+                                    className='flex items-center gap-1 pl-1 pr-1.5 h-10 rounded-full hover:bg-raised transition-colors'
                                 >
-                                    <span className='w-7 h-7 bg-ink text-on-ink rounded-md overflow-hidden flex items-center justify-center text-xs font-semibold'>
-                                        {userData.avatar
-                                            ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
-                                            : userData.name?.slice(0, 1).toUpperCase()}
-                                    </span>
-                                    <FiChevronDown size={14} className='text-muted' />
+                                    {avatar('w-8 h-8')}
+                                    <FiChevronDown size={14} className='text-faint' />
                                 </button>
 
                                 {menuOpen && (
@@ -145,32 +150,28 @@ function Navbar() {
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.14 }}
                                         role='menu'
-                                        className='absolute right-0 mt-2 w-56 bg-surface border border-line rounded-xl shadow-lg shadow-black/5 p-1.5'
+                                        className='absolute right-0 mt-2.5 w-60 bg-white border border-line rounded-2xl shadow-[0_12px_32px_-12px_rgb(16_24_40/0.2)] p-1.5'
                                     >
-                                        <div className='px-2.5 py-2 border-b border-line mb-1.5 flex items-center gap-2.5'>
-                                            <span className='w-8 h-8 bg-ink text-on-ink rounded-lg overflow-hidden flex items-center justify-center text-xs font-semibold shrink-0'>
-                                                {userData.avatar
-                                                    ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
-                                                    : userData.name?.slice(0, 1).toUpperCase()}
-                                            </span>
+                                        <div className='px-2.5 py-2.5 mb-1 border-b border-line flex items-center gap-2.5'>
+                                            {avatar('w-9 h-9', 'text-sm')}
 
                                             <div className='min-w-0'>
-                                                <p className='text-sm font-medium truncate'>{userData.name}</p>
-                                                <p className='text-xs text-muted truncate'>{userData.email}</p>
+                                                <p className='text-sm font-bold text-ink truncate'>{userData.name}</p>
+                                                <p className='text-xs text-faint truncate'>{userData.email}</p>
                                             </div>
                                         </div>
 
-                                        <Link to='/profile' role='menuitem' className='block px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition'>
+                                        <Link to='/profile' role='menuitem' className='block px-2.5 py-2 text-sm font-semibold text-muted rounded-lg hover:bg-raised hover:text-ink transition-colors'>
                                             Profile
                                         </Link>
-                                        <Link to='/history' role='menuitem' className='block px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition'>
+                                        <Link to='/history' role='menuitem' className='block px-2.5 py-2 text-sm font-semibold text-muted rounded-lg hover:bg-raised hover:text-ink transition-colors'>
                                             Interview history
                                         </Link>
 
                                         <button
                                             onClick={handleLogout}
                                             role='menuitem'
-                                            className='w-full text-left px-2.5 py-2 text-sm rounded-lg hover:bg-raised transition flex items-center gap-2 text-danger'
+                                            className='w-full text-left px-2.5 py-2 text-sm font-semibold text-danger rounded-lg hover:bg-danger-soft transition-colors flex items-center gap-2'
                                         >
                                             <HiOutlineLogout size={15} />
                                             Sign out
@@ -183,15 +184,15 @@ function Navbar() {
                         <div className='hidden md:flex items-center gap-1'>
                             <button
                                 onClick={goToAuth("/login")}
-                                className='h-10 px-4 text-sm text-muted hover:text-ink transition'
+                                className='h-10 px-4 text-sm font-semibold text-muted hover:text-ink transition-colors'
                             >
                                 Sign in
                             </button>
                             <button
                                 onClick={goToAuth("/signup")}
-                                className='h-10 px-5 bg-ink text-on-ink text-sm font-medium rounded-xl hover:bg-ink/90 transition'
+                                className='h-10 px-5 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-full transition-colors'
                             >
-                                Create account
+                                Get started
                             </button>
                         </div>
                     )}
@@ -202,7 +203,7 @@ function Navbar() {
                         onClick={() => setMobileOpen((open) => !open)}
                         aria-label={mobileOpen ? "Close menu" : "Open menu"}
                         aria-expanded={mobileOpen}
-                        className='md:hidden w-10 h-10 rounded-lg hover:bg-raised transition flex items-center justify-center'
+                        className='md:hidden w-10 h-10 rounded-xl hover:bg-raised transition-colors grid place-items-center text-ink'
                     >
                         {mobileOpen ? <FiX size={20} /> : <FiMenu size={20} />}
                     </button>
@@ -210,21 +211,25 @@ function Navbar() {
             </nav>
 
             {/* Mobile sheet. Fixed and full-bleed below the header so no page
-                content shows through behind it. */}
+                content shows through behind it.
+
+                It fades rather than slides: the sheet starts exactly at the
+                header's bottom edge, so a -8px entrance offset drew it over the
+                floating pill's border for the length of the animation. */}
             {mobileOpen && (
                 <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     transition={{ duration: 0.16 }}
                     className='md:hidden fixed left-0 right-0 bottom-0 top-[var(--spacing-header)] bg-canvas overflow-y-auto'
                 >
-                    <div className='px-6 py-6 space-y-1'>
+                    <div className='px-5 py-5 space-y-1.5'>
                         {NAV_LINKS.map((link) => (
                             <NavLink
                                 key={link.to}
                                 to={link.to}
-                                className={({ isActive }) => `block px-1 py-3 text-[15px] transition ${
-                                    isActive ? "text-ink font-medium" : "text-muted"
+                                className={({ isActive }) => `block px-4 py-3.5 text-[15px] font-bold rounded-xl transition-colors ${
+                                    isActive ? "bg-accent-soft text-accent" : "text-muted hover:bg-raised"
                                 }`}
                             >
                                 {link.label}
@@ -233,29 +238,36 @@ function Navbar() {
 
                         {userData ? (
                             <>
-                                <Link to='/profile' className='block px-1 py-3 text-[15px] text-muted'>
+                                <NavLink to='/profile' className='block px-4 py-3.5 text-[15px] font-bold text-muted rounded-xl hover:bg-raised transition-colors'>
                                     Profile
-                                </Link>
+                                </NavLink>
 
-                                <button
-                                    onClick={handleLogout}
-                                    className='w-full text-left px-1 py-3 text-[15px] text-danger flex items-center gap-2'
-                                >
-                                    <HiOutlineLogout size={16} />
-                                    Sign out
-                                </button>
+                                <div className='pt-4 mt-3 border-t border-line flex items-center justify-between'>
+                                    <span className='inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-accent-soft text-accent text-sm font-bold'>
+                                        {userData.credits ?? 0}
+                                        <span className='font-semibold text-accent/70'>credits</span>
+                                    </span>
+
+                                    <button
+                                        onClick={handleLogout}
+                                        className='text-sm font-bold text-danger flex items-center gap-2 px-3 py-2'
+                                    >
+                                        <HiOutlineLogout size={15} />
+                                        Sign out
+                                    </button>
+                                </div>
                             </>
                         ) : (
-                            <div className='pt-3 space-y-2'>
+                            <div className='pt-4 mt-3 border-t border-line space-y-2.5'>
                                 <button
                                     onClick={goToAuth("/signup")}
-                                    className='w-full h-11 bg-ink text-on-ink text-sm font-medium rounded-xl'
+                                    className='w-full h-12 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-full transition-colors'
                                 >
-                                    Create account
+                                    Get started
                                 </button>
                                 <button
                                     onClick={goToAuth("/login")}
-                                    className='w-full h-11 border border-line text-sm font-medium rounded-xl'
+                                    className='w-full h-12 border border-line text-ink text-sm font-bold rounded-full hover:bg-raised transition-colors'
                                 >
                                     Sign in
                                 </button>

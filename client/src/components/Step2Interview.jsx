@@ -10,7 +10,7 @@ import { useEffect } from 'react'
 import api from '../utils/api'
 import { getErrorMessage } from '../utils/errorMessage'
 import Alert from './Alert'
-import { BsArrowRight } from 'react-icons/bs'
+import { FiArrowRight } from 'react-icons/fi'
 
 function Step2Interview({ interviewData, onFinish }) {
   const { interviewId, questions, userName } = interviewData;
@@ -117,7 +117,7 @@ function Step2Interview({ interviewData, onFinish }) {
 
       utterance.onend = () => {
         videoRef.current?.pause();
-        videoRef.current.currentTime = 0;
+        if (videoRef.current) videoRef.current.currentTime = 0;
         setIsAIPlaying(false);
 
 
@@ -181,7 +181,7 @@ function Step2Interview({ interviewData, onFinish }) {
   useEffect(() => {
     if (isIntroPhase) return;
     if (!currentQuestion) return;
-    
+
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -198,10 +198,10 @@ function Step2Interview({ interviewData, onFinish }) {
   }, [isIntroPhase, currentIndex])
 
   useEffect(() => {
-  if (!isIntroPhase && currentQuestion) {
-    setTimeLeft(currentQuestion.timeLimit || 60);
-  }
-}, [currentIndex]);
+    if (!isIntroPhase && currentQuestion) {
+      setTimeLeft(currentQuestion.timeLimit || 60);
+    }
+  }, [currentIndex]);
 
 
   useEffect(() => {
@@ -271,7 +271,7 @@ function Step2Interview({ interviewData, onFinish }) {
     }
   }
 
-  const handleNext =async () => {
+  const handleNext = async () => {
     setAnswer("");
     setFeedback("");
 
@@ -287,7 +287,7 @@ function Step2Interview({ interviewData, onFinish }) {
       if (isMicOn) startMic();
     }, 500);
 
-   
+
   }
 
   const finishInterview = async () => {
@@ -295,7 +295,7 @@ function Step2Interview({ interviewData, onFinish }) {
     setIsMicOn(false)
     setError("")
     try {
-      const result = await api.post("/api/interview/finish" , { interviewId})
+      const result = await api.post("/api/interview/finish", { interviewId })
 
       onFinish(result.data)
     } catch (error) {
@@ -304,7 +304,7 @@ function Step2Interview({ interviewData, onFinish }) {
   }
 
 
-   useEffect(() => {
+  useEffect(() => {
     if (isIntroPhase) return;
     if (!currentQuestion) return;
 
@@ -324,19 +324,16 @@ function Step2Interview({ interviewData, onFinish }) {
     };
   }, []);
 
-
-
-
-
-
+  const isLastQuestion = currentIndex + 1 >= questions.length
+  const progress = ((currentIndex + (feedback ? 1 : 0)) / questions.length) * 100
 
   return (
-    <div className='min-h-below-header flex items-center justify-center p-4 sm:p-6'>
-      <div className='w-full max-w-350 min-h-[80vh] bg-surface rounded-3xl shadow-2xl border border-line flex flex-col lg:flex-row overflow-hidden'>
+    <div className='max-w-6xl mx-auto px-5 sm:px-6 py-8 md:py-10'>
+      <div className='grid lg:grid-cols-12 gap-6'>
 
-        {/* video section */}
-        <div className='w-full lg:w-[35%] bg-surface flex flex-col items-center p-6 space-y-6 border-r border-line'>
-          <div className='w-full max-w-md rounded-2xl overflow-hidden shadow-xl'>
+        {/* ============================= INTERVIEWER ============================= */}
+        <aside className='lg:col-span-4 space-y-4'>
+          <div className='card rounded-3xl overflow-hidden'>
             <video
               src={videoSource}
               key={videoSource}
@@ -344,115 +341,140 @@ function Step2Interview({ interviewData, onFinish }) {
               muted
               playsInline
               preload="auto"
-              className="w-full h-auto object-cover"
+              className="w-full h-auto object-cover block bg-sunken"
             />
+
+            {/* Caption bar at a fixed height, so the panel below never jumps as
+                the subtitle appears and clears between questions. */}
+            <div className='border-t border-line px-5 py-4 min-h-[84px] flex items-center'>
+              {subtitle ? (
+                <p className='text-sm leading-relaxed text-ink'>{subtitle}</p>
+              ) : (
+                <p className='inline-flex items-center gap-2 text-sm font-bold text-faint'>
+                  <span className={`w-2 h-2 rounded-full ${isAIPlaying ? "bg-accent animate-pulse" : "bg-line-strong"}`} />
+                  {isAIPlaying ? "Interviewer speaking" : isMicOn ? "Listening" : "Microphone off"}
+                </p>
+              )}
+            </div>
           </div>
 
-          {/* subtitle */}
-          {subtitle && (
-            <div className='w-full max-w-md bg-raised border border-line rounded-xl p-4 shadow-sm'>
-              <p className='text-ink text-sm sm:text-base font-medium text-center leading-relaxed'>{subtitle}</p>
+          <Timer timeLeft={timeLeft} totalTime={currentQuestion?.timeLimit} />
+
+          <div className='card p-5'>
+            <div className='flex items-center justify-between gap-3 mb-3'>
+              <p className='eyebrow'>Progress</p>
+              <p className='text-sm font-bold text-ink tabular-nums'>
+                {currentIndex + 1} / {questions.length}
+              </p>
             </div>
+
+            <div className='h-2 rounded-full bg-sunken overflow-hidden'>
+              <motion.div
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className='h-full rounded-full bg-gradient-to-r from-grad-from to-grad-via'
+              />
+            </div>
+          </div>
+        </aside>
+
+        {/* ============================== ANSWERING ============================== */}
+        <div className='lg:col-span-8 card rounded-3xl p-6 sm:p-8 flex flex-col'>
+
+          {isIntroPhase ? (
+            <div className='py-12 text-center'>
+              <span className='badge'>Introduction</span>
+
+              <h2 className='display display-3 max-w-md mx-auto mt-6'>
+                {userName ? `One moment, ${userName} — ` : "One moment — "}
+                your interviewer is <span className='gradient-text'>introducing themselves</span>
+              </h2>
+
+              <p className='text-[15px] leading-relaxed max-w-sm mx-auto mt-4'>
+                The first question follows straight after. Your microphone starts
+                automatically when they finish speaking.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className='flex items-center justify-between gap-4 mb-4'>
+                <span className='inline-flex items-center h-7 px-3 rounded-full bg-accent-soft text-accent text-xs font-bold'>
+                  Question {currentIndex + 1} of {questions.length}
+                </span>
+
+                {isLastQuestion && (
+                  <span className='inline-flex items-center h-7 px-3 rounded-full bg-warn-soft text-warn text-xs font-bold'>
+                    Final question
+                  </span>
+                )}
+              </div>
+
+              <h2 className='display text-[clamp(1.25rem,4vw,1.6875rem)] leading-snug mb-7'>
+                {currentQuestion?.question}
+              </h2>
+            </>
           )}
 
+          <label htmlFor='answer' className='block text-sm font-bold text-ink mb-2'>
+            Your answer
+          </label>
 
-          {/* timer Area */}
-          <div className='w-full max-w-md bg-surface border border-line rounded-2xl shadow-md p-6 space-y-5'>
-            <div className='flex justify-between items-center'>
-              <span className='text-sm text-muted'>
-                Interview Status
-              </span>
-              {isAIPlaying && <span className='text-sm font-semibold text-accent'>
-                {isAIPlaying ? "AI Speaking" : ""}
-              </span>}
-            </div>
-
-            <div className="h-px bg-line-strong"></div>
-
-            <div className='flex justify-center'>
-
-              <Timer timeLeft={timeLeft} totalTime={currentQuestion?.timeLimit} />
-            </div>
-
-            <div className="h-px bg-line-strong"></div>
-
-            <div className='grid grid-cols-2 gap-6 text-center'>
-              <div>
-                <span className='text-2xl font-bold text-accent'>{currentIndex + 1}</span>
-                <span className='text-xs text-faint'>Current Questions</span>
-              </div>
-
-              <div>
-                <span className='text-2xl font-bold text-accent'>{questions.length}</span>
-                <span className='text-xs text-faint'>Total Questions</span>
-              </div>
-            </div>
-
-
-          </div>
-        </div>
-
-        {/* Text section */}
-
-        <div className='flex-1 flex flex-col p-4 sm:p-6 md:p-8 relative'>
-          <h2 className='text-xl sm:text-2xl font-bold text-accent mb-6'>
-            AI Smart Interview
-          </h2>
-
-
-          {!isIntroPhase && (<div className='relative mb-6 bg-raised p-4 sm:p-6 rounded-2xl border border-line shadow-sm'>
-            <p className='text-xs sm:text-sm text-faint mb-2'>
-              Question {currentIndex + 1} of {questions.length}
-            </p>
-
-            <div className='text-base sm:text-lg font-semibold text-ink leading-relaxed '>{currentQuestion?.question}</div>
-          </div>)
-          }
           <textarea
-            placeholder="Type your answer here..."
+            id='answer'
+            placeholder={isMicOn ? "Speak — your words appear here — or type instead." : "Type your answer here."}
             onChange={(e) => setAnswer(e.target.value)}
             value={answer}
-            className="flex-1 bg-raised p-4 sm:p-6 rounded-2xl resize-none outline-none border border-line focus:ring-2 focus:ring-accent/40 transition text-ink" />
+            className="flex-1 min-h-[220px] bg-raised border border-line rounded-2xl p-4 sm:p-5 resize-none outline-none text-[15px] text-ink leading-relaxed placeholder:text-faint/60 transition-colors hover:border-line-strong focus:border-accent focus:bg-white"
+          />
 
+          <Alert message={error} onClose={() => setError("")} className='mt-5' />
 
-          <Alert message={error} onClose={() => setError("")} className='mt-6' />
-
-         {!feedback ? ( <div className='flex items-center gap-4 mt-6'>
-            <motion.button
-              onClick={toggleMic}
-              whileTap={{ scale: 0.9 }}
-              className='w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-full bg-ink text-on-ink'>
-              {isMicOn ? <FaMicrophone size={20} /> : <FaMicrophoneSlash size={20}/>}
-            </motion.button>
-
-            <motion.button
-            onClick={submitAnswer}
-            disabled={isSubmitting}
-              whileTap={{ scale: 0.95 }}
-              className='flex-1 bg-gradient-to-r from-accent to-teal-400 text-on-ink py-3 sm:py-4 rounded-2xl hover:opacity-90 transition font-semibold disabled:opacity-50'>
-              {isSubmitting?"Submitting...":"Submit Answer"}
-
-            </motion.button>
-
-          </div>):(
-            <motion.div 
-             initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-            className='mt-6 bg-accent-soft border border-accent/30 p-5 rounded-2xl'>
-              <p className='text-accent font-medium mb-4'>{feedback}</p>
-
+          {!feedback ? (
+            <div className='flex items-center gap-3 mt-6'>
               <button
-              onClick={handleNext}
-
-               className='w-full bg-gradient-to-r from-accent to-teal-400 text-on-ink py-3 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-1'>
-                Next Question <BsArrowRight size={18}/>
+                onClick={toggleMic}
+                aria-label={isMicOn ? "Turn microphone off" : "Turn microphone on"}
+                aria-pressed={isMicOn}
+                className={`w-12 h-12 shrink-0 rounded-full grid place-items-center transition-colors ${
+                  isMicOn
+                    ? "bg-accent text-white hover:bg-accent-hover"
+                    : "border border-line text-muted hover:border-line-strong"
+                }`}
+              >
+                {isMicOn ? <FaMicrophone size={17} /> : <FaMicrophoneSlash size={17} />}
               </button>
 
+              <button
+                onClick={submitAnswer}
+                disabled={isSubmitting}
+                className='group flex-1 h-12 rounded-full text-white text-[15px] font-bold transition-opacity inline-flex items-center justify-center gap-2 bg-gradient-to-r from-grad-from to-grad-via hover:opacity-90 disabled:opacity-50'
+              >
+                {isSubmitting ? "Scoring your answer…" : "Submit answer"}
+                {!isSubmitting && (
+                  <FiArrowRight size={16} className='group-hover:translate-x-0.5 transition-transform' />
+                )}
+              </button>
+            </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className='mt-6 rounded-2xl border border-accent-ring bg-accent-soft p-5'
+            >
+              <p className='eyebrow text-accent mb-2.5'>Interviewer's note</p>
+              <p className='text-[15px] leading-relaxed text-ink/85 mb-6'>{feedback}</p>
+
+              <button
+                onClick={handleNext}
+                className='group w-full h-12 rounded-full text-white text-[15px] font-bold transition-colors inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover'
+              >
+                {isLastQuestion ? "Finish and build my report" : "Next question"}
+                <FiArrowRight size={16} className='group-hover:translate-x-0.5 transition-transform' />
+              </button>
             </motion.div>
           )}
         </div>
       </div>
-
     </div>
   )
 }

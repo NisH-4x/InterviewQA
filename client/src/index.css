@@ -1,164 +1,322 @@
 @import "tailwindcss";
 
 /**
- * Design tokens. The premium feel here comes from restraint: one accent colour,
- * hairline borders instead of heavy shadows, and a tight type scale. Prefer
- * these tokens (bg-canvas, text-ink, border-line) over raw palette values so a
- * future theme change is a single edit.
+ * Design tokens.
  *
- * The palette is dark by design — a true-black canvas with surfaces that step
- * up in small increments. On black, separation has to come from those steps and
- * from hairlines, not from shadows, which are invisible here.
+ * A bright product palette: white ground, near-black headings, one saturated
+ * violet doing the work of a primary, and a violet→fuchsia→pink gradient
+ * reserved for display type and progress. Separation comes from rounded
+ * surfaces, hairline borders and very soft shadows.
+ *
+ * Prefer the tokens (bg-canvas, text-ink, border-line) over raw values so a
+ * theme change stays a single edit to this block.
  */
 @theme {
-  /* Surfaces. Each step is deliberately small; big jumps read as grey boxes
-     floating on black rather than as one continuous surface. */
-  --color-canvas: #000000;
-  --color-surface: #0b0b0d;
-  --color-raised: #161619;
+  /* Surfaces. The page is white; `raised` is the faint grey a band or an inset
+     well steps down to, and `sunken` is the tile behind an icon. */
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-raised: #f9fafb;
+  --color-sunken: #f3f4f6;
 
-  /* Text */
-  --color-ink: #f7f7f8;
-  --color-muted: #a1a1aa;
-  --color-faint: #6e6e78;
+  /* Text. Headings take the near-black; body copy never does — the contrast
+     step between the two is what gives a light page its hierarchy. */
+  --color-ink: #101828;
+  --color-muted: #4a5565;
+  --color-faint: #6a7282;
 
-  /* Sits on top of an --color-ink fill (primary buttons, avatars). Pairing
-     text-white with bg-ink was safe on the old light palette and is invisible
-     on this one, so anything filled with ink must use this for its label. */
-  --color-on-ink: #09090b;
+  /* Sits on a filled button or a flooded panel. */
+  --color-on-ink: #ffffff;
 
-  /* Hairlines. Two weights: default, and one for hover/active emphasis. */
-  --color-line: #1e1e22;
-  --color-line-strong: #34343c;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5dc;
 
-  /* Single accent, used sparingly. Lifted from the light theme's #059669 —
-     that green has too little contrast against black to carry small text. */
-  --color-accent: #34d399;
-  --color-accent-soft: #0a2e22;
+  /* Primary. One violet, used for every affirmative action. */
+  --color-accent: #9810fa;
+  --color-accent-hover: #8200db;
+  --color-accent-soft: #faf5ff;
+  --color-accent-ring: #f3e8ff;
 
-  /* Semantic states, each already tuned for a dark background: a readable
-     foreground plus the near-black wash used behind it. */
-  --color-danger: #f87171;
-  --color-danger-soft: #2a1113;
-  --color-warn: #fbbf24;
-  --color-warn-soft: #2a1f08;
+  /* Display gradient. Kept as tokens rather than written inline so every
+     gradient in the app is provably the same one. */
+  --color-grad-from: #9810fa;
+  --color-grad-via: #e12afb;
+  --color-grad-to: #f6339a;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+  /* Category tints for feature tiles. These identify a feature, never a state —
+     nothing should read a colour here as good or bad. */
+  --color-violet: #9810fa;
+  --color-sky: #00a6f4;
+  --color-pink: #f6339a;
+  --color-orange: #ff6900;
 
-  /* Total vertical space the sticky header block occupies: 1rem of breathing
-     room above the floating pill plus the pill's own 4rem. Single source of
-     truth — .min-h-below-header and the mobile sheet both subtract this. */
+  /* Score semantics. Each has a readable text tone and a brighter fill: the
+     text tone passes contrast on white at small sizes, the fill is for bars
+     and dots where contrast rules don't apply. Deliberately not the violet —
+     a high score and a button must not be the same colour. */
+  --color-good: #008236;
+  --color-good-fill: #00a63e;
+  --color-good-soft: #f0fdf4;
+  --color-warn: #bb4d00;
+  --color-warn-fill: #fe9a00;
+  --color-warn-soft: #fffbeb;
+  --color-danger: #e7000b;
+  --color-danger-fill: #fb2c36;
+  --color-danger-soft: #fef2f2;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  /* Total vertical space the floating header occupies: 1rem of clearance above
+     the pill plus its own 4rem. Single source of truth — .min-h-below-header
+     and the mobile sheet both subtract this. */
   --spacing-header: 5rem;
 }
 
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  /* Hands the browser the dark palette too, so scrollbars, native selects and
-     date pickers, and the autofill wash all come through dark instead of
-     punching white holes in the page. */
-  color-scheme: dark;
-}
-
-body {
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  /* Tabular-ish, tighter tracking reads more considered at display sizes. */
-  letter-spacing: -0.011em;
-}
-
-/* Display headings get noticeably tighter tracking than body copy. */
-.tracking-display {
-  letter-spacing: -0.032em;
-}
-
 /**
- * Fills the viewport underneath the sticky Navbar.
+ * The rail under each step card on the home page.
  *
- * Pages rendered below the header must use this instead of min-h-screen —
- * the header takes up layout space, so a 100vh child makes every such page
- * exactly one header taller than the viewport and shows a scrollbar with
- * nothing to scroll to.
+ * Fills from the left, holds, then empties — with each card starting a second
+ * after the one before it, so the row reads as a run through the four steps
+ * rather than as four meters blinking independently.
+ *
+ * Deliberately CSS rather than a JS animation: `animation-fill-mode: backwards`
+ * holds the bar empty through its delay, and the reduced-motion block at the
+ * bottom of this file already collapses every CSS animation to a single instant
+ * iteration — which lands on the element's own style, a full bar. A JS loop
+ * would need its own reduced-motion branch and would keep running off-screen.
  */
-.min-h-below-header {
-  min-height: calc(100vh - var(--spacing-header));
+@keyframes step-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  18% {
+    transform: scaleX(1);
+  }
+  82% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
 }
 
-/**
- * Faint graph-paper texture for page backgrounds.
- *
- * Built from two 1px gradients rather than an image asset: it stays sharp at
- * any zoom or DPI, costs no request, and picks up the line token so a theme
- * change carries through. Opaque sections layered on top simply hide it,
- * which is what gives the page its banded rhythm.
- */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
-  background-size: 80px 80px;
-  /* Anchor to the top centre so the grid stays symmetrical as the viewport
-     widens, instead of drifting against the centred content column. */
-  background-position: center top;
-}
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
 
-/* Tighter cells on phones — 80px squares leave barely four columns on a
-   375px screen, which reads as stripes rather than a grid. */
-@media (max-width: 640px) {
-  .bg-grid {
-    background-size: 56px 56px;
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-muted);
+    font-family: var(--font-sans);
+  }
+
+  /* Chrome paints autofilled inputs with its own pale blue. There is no way to
+     set that background directly, so it is covered with an inset shadow large
+     enough to fill the field. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+    caret-color: var(--color-ink);
+    transition: background-color 100000s ease-in-out 0s;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-ring);
+    color: var(--color-ink);
+  }
+
+  /* One focus treatment for the whole app, so a link, a button and a field all
+     give keyboard users the same ring without each restating it. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
 /**
- * Dissolves the grid into the page instead of ending on a hard edge.
- *
- * The ellipse is anchored to the top centre, so the texture reaches furthest
- * down the middle of the hero and lifts away at the left and right edges —
- * the grid never collides with the content sections below.
+ * Named classes live in the `components` layer so a utility can still override
+ * them — `.eyebrow` sets a colour, and `text-accent` on the same element has to
+ * win. Unlayered CSS outranks every Tailwind utility, which silently breaks
+ * exactly that.
  */
-.bg-grid-fade {
-  -webkit-mask-image: radial-gradient(
-    ellipse 75% 65% at 50% 0%,
-    #000 35%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 75% 65% at 50% 0%,
-    #000 35%,
-    transparent 100%
-  );
-}
+@layer components {
+  /**
+   * Display type. The face is carried at 800 with tight tracking — at heading
+   * sizes the default spacing reads loose, and the weight is what gives the
+   * page its voice.
+   */
+  .display {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    color: var(--color-ink);
+  }
 
-/**
- * Chrome paints autofilled inputs with its own near-white background and near-
- * black text, which on this palette looks like a broken field. There is no way
- * to set the background directly, so the colour is faked with an inset shadow
- * large enough to cover the field and the text is recoloured on top of it.
- */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--color-ink);
-  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
-  caret-color: var(--color-ink);
-  transition: background-color 100000s ease-in-out 0s;
-}
+  /**
+   * The gradient headline.
+   *
+   * Applied to a span inside a heading rather than to the heading itself, so
+   * only the emphasised phrase takes it. Painting a whole headline in gradient
+   * costs the contrast that makes the first line readable.
+   */
+  .gradient-text {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-grad-from) 0%,
+      var(--color-grad-via) 52%,
+      var(--color-grad-to) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    /* The clip crops glyphs to their box; without this the overhang on a
+       descender or a round terminal gets shaved off. */
+    padding-right: 0.06em;
+  }
 
-::selection {
-  background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
-  color: var(--color-ink);
-}
+  /**
+   * Floating pill label. Sits above a section heading and in the hero.
+   *
+   * The label never wraps, so on a 320px screen a long one ("AI-powered
+   * interview practice") came within a few pixels of both edges. It steps down
+   * a size below sm rather than being allowed to wrap — a two-line pill reads
+   * as a broken button.
+   */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    height: 2rem;
+    padding-inline: 0.875rem;
+    border-radius: 9999px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow:
+      0 1px 2px rgb(16 24 40 / 0.04),
+      0 6px 16px -6px rgb(16 24 40 / 0.1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
 
-/* Small uppercase label used above section headings and in the hero eyebrow. */
-.eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+  @media (min-width: 640px) {
+    .badge {
+      height: 2.25rem;
+      padding-inline: 1rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  /**
+   * Fluid display sizes.
+   *
+   * These replace a `text-[42px] sm:text-[60px] md:text-[74px]` ladder. Stepped
+   * sizes are tuned at the breakpoints and worst exactly between them — a 74px
+   * headline set for 1440 was still 42px at 320, where it broke to four lines.
+   * The clamp scales continuously, so every width in between is deliberate.
+   *
+   * `display-1` is a page's one h1; `display-2` a section heading; `display-3`
+   * the heading inside a card or panel.
+   */
+  .display-1 {
+    font-size: clamp(2.125rem, 8.5vw, 4.625rem);
+  }
+
+  .display-2 {
+    font-size: clamp(1.75rem, 6vw, 3.375rem);
+  }
+
+  .display-3 {
+    font-size: clamp(1.5rem, 4.4vw, 2.5rem);
+  }
+
+  /**
+   * One bar of the step rail. The delay is set per card inline; scaleX rather
+   * than width keeps it on the compositor instead of relaying out every frame.
+   */
+  .step-bar {
+    transform-origin: left center;
+    animation: step-fill 6.2s ease-in-out infinite backwards;
+  }
+
+  /**
+   * The standard surface. One radius, one hairline, one barely-there shadow —
+   * depth on this palette comes from the border, and a heavy shadow just makes
+   * a white card on a white page look like it is peeling off.
+   */
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  }
+
+  /* Small uppercase label, for column headings and figure captions. */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+  }
+
+  /**
+   * Fills the viewport underneath the floating header.
+   *
+   * Pages rendered below it must use this instead of min-h-screen — the header
+   * takes up layout space, so a 100vh child makes every such page exactly one
+   * header taller than the viewport and shows a scrollbar with nothing to
+   * scroll to.
+   */
+  .min-h-below-header {
+    min-height: calc(100vh - var(--spacing-header));
+  }
+
+  /**
+   * Faint graph paper behind the hero.
+   *
+   * Two 1px gradients rather than an image: sharp at any zoom or DPI, no
+   * request, and it picks up the line token so a theme change carries through.
+   */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    opacity: 0.55;
+  }
+
+  /* Dissolves the grid into the page instead of ending on a hard edge. */
+  .bg-grid-fade {
+    -webkit-mask-image: radial-gradient(
+      ellipse 80% 70% at 50% 0%,
+      #000 30%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 80% 70% at 50% 0%,
+      #000 30%,
+      transparent 100%
+    );
+  }
+
+  /* Tighter cells on phones — 64px squares leave barely five columns on a
+     375px screen, which reads as stripes rather than as a grid. */
+  @media (max-width: 640px) {
+    .bg-grid {
+      background-size: 44px 44px;
+    }
+  }
 }
 
 /* Respect users who don't want motion — the site is fully static without it. */

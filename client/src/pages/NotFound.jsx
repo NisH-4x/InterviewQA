@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { FiArrowRight } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 
 /**
@@ -9,32 +10,39 @@ import Navbar from '../components/Navbar'
 function NotFound() {
     return (
         <>
-            <Navbar/>
+            <div
+                aria-hidden='true'
+                className='pointer-events-none absolute inset-x-0 top-0 h-[600px] -z-10 bg-grid bg-grid-fade'
+            />
 
-            <div className='min-h-below-header flex items-center justify-center px-6'>
-                <div className='text-center max-w-sm'>
-                    <p className='eyebrow mb-4'>404</p>
+            <Navbar />
 
-                    <h1 className='text-[28px] font-semibold tracking-display mb-3'>
-                        Page not found
+            <div className='min-h-below-header grid place-items-center px-5 py-20'>
+                <div className='text-center max-w-md'>
+                    <span className='badge'>Error 404</span>
+
+                    <h1 className='display display-1 mt-7'>
+                        Page <span className='gradient-text'>not found</span>
                     </h1>
 
-                    <p className='text-muted text-sm leading-relaxed mb-8'>
+                    <p className='text-[16px] leading-relaxed mt-5'>
                         That URL doesn't exist. If you were looking for a specific
-                        interview report, open it from your history.
+                        interview report, open it from your history — every report you
+                        have is kept there.
                     </p>
 
-                    <div className='flex flex-wrap justify-center gap-3'>
+                    <div className='flex flex-wrap justify-center gap-3 mt-9'>
                         <Link
                             to='/'
-                            className='h-11 px-5 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center'
+                            className='group h-12 px-7 bg-accent hover:bg-accent-hover text-white text-[15px] font-bold rounded-full transition-colors inline-flex items-center gap-2'
                         >
                             Back to home
+                            <FiArrowRight size={16} className='group-hover:translate-x-0.5 transition-transform' />
                         </Link>
 
                         <Link
                             to='/history'
-                            className='h-11 px-5 bg-surface border border-line hover:border-line-strong text-sm font-medium rounded-lg transition inline-flex items-center'
+                            className='h-12 px-7 bg-white border border-line hover:border-line-strong text-ink text-[15px] font-bold rounded-full transition-colors inline-flex items-center'
                         >
                             View history
                         </Link>

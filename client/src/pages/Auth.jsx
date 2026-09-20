@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react'
-import { BsRobot } from "react-icons/bs";
 import { motion } from "motion/react"
 import { FcGoogle } from "react-icons/fc";
-import { FiEye, FiEyeOff, FiArrowLeft } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiArrowLeft, FiCheck } from "react-icons/fi";
 import { signInWithPopup } from 'firebase/auth';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { auth, provider } from '../utils/firebase';
@@ -12,12 +11,19 @@ import Alert from '../components/Alert';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
-import authArt from '../assets/login.png';
+import Wordmark from '../components/Wordmark';
 
 // Mirrors MIN_PASSWORD_LENGTH on the server so the round trip can be skipped.
 const MIN_PASSWORD_LENGTH = 8
 
 const EMPTY_FORM = { name: "", email: "", password: "" }
+
+const BENEFITS = [
+    "100 free credits — two full interviews",
+    "Questions written around your own resume",
+    "Per-answer scoring with written feedback",
+    "A downloadable report after every run",
+]
 
 /**
  * Sign in and sign up, sharing one screen.
@@ -152,62 +158,64 @@ function Auth({ mode: initialMode = "login" }) {
         }
     }
 
-    // Fields carry no visible label — the placeholder is the label, as in the
-    // reference design — so each one needs an accessible name of its own.
-    const fieldClass = 'w-full h-12 bg-surface border border-line rounded-xl px-4 text-sm text-ink outline-none transition placeholder:text-faint hover:border-line-strong focus:border-line-strong focus:ring-4 focus:ring-ink/10 disabled:opacity-60'
+    // Fields carry a visible label rather than the placeholder-as-label pattern
+    // this screen used to use: a placeholder disappears the moment you type, so
+    // the filled form ends up with no labels at all.
+    const fieldClass = 'w-full h-12 bg-white border border-line rounded-xl px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-faint/60 hover:border-line-strong focus:border-accent disabled:opacity-60'
+
+    const labelClass = 'block text-sm font-bold text-ink mb-2'
 
     return (
-        <div className='min-h-screen bg-canvas flex'>
+        <div className='min-h-screen flex'>
 
-            {/* Artwork column. Decorative, so it drops away entirely below lg
-                and the brand mark moves into the form header instead. */}
-            <div className='hidden lg:block relative w-1/2 shrink-0 overflow-hidden'>
-                <img
-                    src={authArt}
-                    alt=''
-                    aria-hidden='true'
-                    className='absolute inset-0 w-full h-full object-cover'
-                />
-
-                {/* Darkens just the corner the wordmark sits in. A full-panel
-                    gradient was simpler but washed the moon out to grey — the
-                    scrim has to stop well before it. */}
-                <div className='absolute top-0 left-0 w-72 h-40 bg-[radial-gradient(ellipse_at_top_left,rgba(0,0,0,0.85),transparent_70%)]' />
-
-                {/* The artwork ends on a hard vertical edge against the form
-                    panel; this feathers it into the black instead. */}
-                <div className='absolute inset-y-0 right-0 w-32 bg-gradient-to-r from-transparent to-canvas' />
-
-                <Link
-                    to='/'
-                    className='absolute top-8 left-8 flex items-center gap-2.5 group'
-                >
-                    <div className='bg-canvas text-ink w-11 h-11 rounded-xl flex items-center justify-center shrink-0'>
-                        <BsRobot size={20} />
-                    </div>
-                    <span className='text-white text-lg font-semibold tracking-display group-hover:opacity-80 transition'>
-                        Intervexa
-                    </span>
+            {/* ======================= GRADIENT PANEL (lg+) ======================= */}
+            <div className='hidden lg:flex w-[46%] shrink-0 flex-col justify-between p-12 xl:p-14 text-white bg-gradient-to-br from-grad-from via-grad-via to-grad-to'>
+                <Link to='/' className='w-fit hover:opacity-85 transition-opacity'>
+                    <Wordmark size='lg' onInk />
                 </Link>
+
+                <div className='max-w-md'>
+                    <h2 className='display display-2 text-white'>
+                        The interview before the interview.
+                    </h2>
+
+                    <p className='text-white/85 text-[16px] leading-relaxed mt-5'>
+                        Most people walk into an interview having never once said their
+                        answers out loud. This is where you do that first.
+                    </p>
+
+                    <ul className='mt-9 space-y-3.5'>
+                        {BENEFITS.map((benefit) => (
+                            <li key={benefit} className='flex items-start gap-3 text-[15px] text-white/90'>
+                                <span className='w-5 h-5 mt-0.5 shrink-0 rounded-full bg-white/20 grid place-items-center'>
+                                    <FiCheck size={12} strokeWidth={3} />
+                                </span>
+                                {benefit}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <p className='text-sm text-white/70'>
+                    No card required. Credits never expire.
+                </p>
             </div>
 
-            {/* Form column */}
-            <div className='flex-1 flex flex-col px-6 py-7 sm:px-10'>
+            {/* ============================ FORM COLUMN ============================ */}
+            <div className='flex-1 flex flex-col px-5 sm:px-10 py-6 relative'>
+                <div
+                    aria-hidden='true'
+                    className='pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-10 bg-grid bg-grid-fade lg:hidden'
+                />
 
                 <header className='flex items-center justify-between gap-4'>
-                    <Link
-                        to='/'
-                        className='lg:hidden flex items-center gap-2.5'
-                    >
-                        <div className='bg-ink text-on-ink w-9 h-9 rounded-xl flex items-center justify-center shrink-0'>
-                            <BsRobot size={17} />
-                        </div>
-                        <span className='font-semibold tracking-display'>Intervexa</span>
+                    <Link to='/' className='lg:hidden hover:opacity-80 transition-opacity'>
+                        <Wordmark />
                     </Link>
 
                     <Link
                         to='/'
-                        className='hidden lg:inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition'
+                        className='hidden lg:inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink transition-colors'
                     >
                         <FiArrowLeft size={15} />
                         Back to home
@@ -216,100 +224,113 @@ function Auth({ mode: initialMode = "login" }) {
                     <button
                         type='button'
                         onClick={() => switchMode(isSignUp ? "login" : "signup")}
-                        className='shrink-0 h-10 px-5 bg-raised hover:bg-line-strong border border-line rounded-xl text-sm font-medium transition'
+                        className='shrink-0 h-10 px-5 border border-line hover:border-line-strong text-ink text-sm font-bold rounded-full transition-colors'
                     >
-                        {isSignUp ? "Sign In" : "Create Account"}
+                        {isSignUp ? "Sign in" : "Create account"}
                     </button>
                 </header>
 
-                <div className='flex-1 flex items-center justify-center py-10'>
+                <div className='flex-1 flex items-center justify-center py-12'>
                     <motion.div
                         key={mode}
-                        initial={{ opacity: 0, y: 12 }}
+                        initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.35 }}
-                        className='w-full max-w-sm'
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        className='w-full max-w-[400px]'
                     >
-                        <h1 className='text-[32px] font-semibold tracking-display text-center'>
-                            {isSignUp ? "Create Account" : "Login"}
+                        <h1 className='display display-2'>
+                            {isSignUp ? (
+                                <>Create your <span className='gradient-text'>account</span></>
+                            ) : (
+                                <>Welcome <span className='gradient-text'>back</span></>
+                            )}
                         </h1>
-                        <p className='text-muted text-sm text-center mt-2 mb-8'>
+
+                        <p className='text-[15px] leading-relaxed mt-3 mb-8'>
                             {isSignUp
-                                ? "Enter your details to start practising"
-                                : "Enter your email and password to login"}
+                                ? "A minute to set up, and 100 credits waiting when you're in."
+                                : "Pick up where your last interview left off."}
                         </p>
 
-                        <Alert message={error} onClose={() => setError("")} className='mb-5' />
+                        <Alert message={error} onClose={() => setError("")} className='mb-6' />
 
-                        <form onSubmit={handleEmailAuth} className='flex flex-col gap-3.5'>
+                        <form onSubmit={handleEmailAuth} className='flex flex-col gap-5'>
                             {isSignUp && (
+                                <div>
+                                    <label htmlFor='name' className={labelClass}>Full name</label>
+                                    <input
+                                        id='name'
+                                        type='text'
+                                        value={form.name}
+                                        onChange={updateField("name")}
+                                        placeholder='Ada Lovelace'
+                                        autoComplete='name'
+                                        disabled={busy}
+                                        className={fieldClass}
+                                    />
+                                </div>
+                            )}
+
+                            <div>
+                                <label htmlFor='email' className={labelClass}>Email</label>
                                 <input
-                                    id='name'
-                                    type='text'
-                                    value={form.name}
-                                    onChange={updateField("name")}
-                                    placeholder='Full name'
-                                    aria-label='Full name'
-                                    autoComplete='name'
+                                    id='email'
+                                    type='email'
+                                    value={form.email}
+                                    onChange={updateField("email")}
+                                    placeholder='you@example.com'
+                                    autoComplete='email'
                                     disabled={busy}
                                     className={fieldClass}
                                 />
-                            )}
-
-                            <input
-                                id='email'
-                                type='email'
-                                value={form.email}
-                                onChange={updateField("email")}
-                                placeholder='Email'
-                                aria-label='Email'
-                                autoComplete='email'
-                                disabled={busy}
-                                className={fieldClass}
-                            />
-
-                            <div className='relative'>
-                                <input
-                                    id='password'
-                                    type={showPassword ? "text" : "password"}
-                                    value={form.password}
-                                    onChange={updateField("password")}
-                                    placeholder='Password'
-                                    aria-label='Password'
-                                    autoComplete={isSignUp ? "new-password" : "current-password"}
-                                    disabled={busy}
-                                    className={`${fieldClass} pr-12`}
-                                />
-                                <button
-                                    type='button'
-                                    onClick={() => setShowPassword((visible) => !visible)}
-                                    aria-label={showPassword ? "Hide password" : "Show password"}
-                                    className='absolute right-4 top-1/2 -translate-y-1/2 text-faint hover:text-muted transition'
-                                >
-                                    {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
-                                </button>
                             </div>
 
-                            {isSignUp && (
-                                <p className='text-xs text-faint -mt-1'>
-                                    At least {MIN_PASSWORD_LENGTH} characters.
-                                </p>
-                            )}
+                            <div>
+                                <label htmlFor='password' className={labelClass}>
+                                    Password
+                                    {isSignUp && (
+                                        <span className='font-medium text-faint'>
+                                            {`  ·  at least ${MIN_PASSWORD_LENGTH} characters`}
+                                        </span>
+                                    )}
+                                </label>
+
+                                <div className='relative'>
+                                    <input
+                                        id='password'
+                                        type={showPassword ? "text" : "password"}
+                                        value={form.password}
+                                        onChange={updateField("password")}
+                                        placeholder='••••••••'
+                                        autoComplete={isSignUp ? "new-password" : "current-password"}
+                                        disabled={busy}
+                                        className={`${fieldClass} pr-12`}
+                                    />
+                                    <button
+                                        type='button'
+                                        onClick={() => setShowPassword((visible) => !visible)}
+                                        aria-label={showPassword ? "Hide password" : "Show password"}
+                                        className='absolute right-4 top-1/2 -translate-y-1/2 text-faint hover:text-ink transition-colors'
+                                    >
+                                        {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+                                    </button>
+                                </div>
+                            </div>
 
                             <button
                                 type='submit'
                                 disabled={busy}
-                                className='w-full h-12 bg-ink text-on-ink text-sm font-semibold rounded-xl hover:bg-ink/90 transition disabled:opacity-60 mt-2'
+                                className='w-full h-12 bg-accent hover:bg-accent-hover text-white text-[15px] font-bold rounded-full transition-colors disabled:opacity-60 mt-1'
                             >
                                 {submitting
                                     ? (isSignUp ? "Creating account…" : "Signing in…")
-                                    : (isSignUp ? "Create Account" : "Sign In")}
+                                    : (isSignUp ? "Create account" : "Sign in")}
                             </button>
                         </form>
 
-                        <div className='flex items-center gap-3 my-7'>
+                        <div className='flex items-center gap-4 my-7'>
                             <span className='h-px flex-1 bg-line' />
-                            <span className='eyebrow'>or continue with</span>
+                            <span className='text-xs font-bold text-faint uppercase tracking-wider'>or</span>
                             <span className='h-px flex-1 bg-line' />
                         </div>
 
@@ -317,15 +338,15 @@ function Auth({ mode: initialMode = "login" }) {
                             type='button'
                             onClick={handleGoogleAuth}
                             disabled={busy}
-                            className='w-full h-12 flex items-center justify-center gap-2.5 bg-surface border border-line hover:border-line-strong rounded-xl text-sm font-medium transition disabled:opacity-60'
+                            className='w-full h-12 flex items-center justify-center gap-2.5 bg-white border border-line hover:border-line-strong rounded-full text-[15px] font-bold text-ink transition-colors disabled:opacity-60'
                         >
                             <FcGoogle size={18} />
-                            {signingIn ? "Signing in…" : "Google"}
+                            {signingIn ? "Signing in…" : "Continue with Google"}
                         </button>
 
-                        <p className='text-center text-xs text-faint leading-relaxed mt-8'>
-                            Your resume and answers are used only to generate your
-                            interview. {isSignUp && "You start with 100 free credits."}
+                        <p className='text-sm text-faint leading-relaxed mt-8'>
+                            Your resume and answers are used only to generate and score your
+                            interview.
                         </p>
                     </motion.div>
                 </div>

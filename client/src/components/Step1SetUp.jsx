@@ -1,21 +1,34 @@
-import React from 'react'
+import React, { useRef, useState } from 'react'
 import { motion } from "motion/react"
-import {
-    FaUserTie,
-    FaBriefcase,
-    FaFileUpload,
-    FaMicrophoneAlt,
-    FaChartLine,
-} from "react-icons/fa";
-import { useState } from 'react';
+import { FiArrowRight, FiUploadCloud, FiFileText, FiCheck, FiCpu, FiUser } from "react-icons/fi";
 import api from '../utils/api';
 import { getErrorMessage } from '../utils/errorMessage';
 import Alert from './Alert';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
+
+const MODES = [
+    {
+        value: "Technical",
+        label: "Technical",
+        hint: "Role-specific questions, scored on correctness.",
+        icon: <FiCpu size={17} />,
+    },
+    {
+        value: "HR",
+        label: "HR",
+        hint: "Behavioural questions, scored on structure.",
+        icon: <FiUser size={17} />,
+    },
+]
+
+const fieldClass = 'w-full h-12 bg-white border border-line rounded-xl px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-faint/60 hover:border-line-strong focus:border-accent'
+
 function Step1SetUp({ onStart }) {
-    const {userData}= useSelector((state)=>state.user)
+    const { userData } = useSelector((state) => state.user)
     const dispatch = useDispatch()
+    const fileInputRef = useRef(null)
+
     const [role, setRole] = useState("");
     const [experience, setExperience] = useState("");
     const [mode, setMode] = useState("Technical");
@@ -79,190 +92,213 @@ function Step1SetUp({ onStart }) {
         setLoading(true)
         setError("")
         try {
-           const result = await api.post("/api/interview/generate-questions" , {role, experience, mode , resumeText, projects, skills })
-           if(userData){
-            dispatch(setUserData({...userData , credits:result.data.creditsLeft}))
-           }
-           setLoading(false)
-           onStart(result.data)
+            const result = await api.post("/api/interview/generate-questions", { role, experience, mode, resumeText, projects, skills })
+            if (userData) {
+                dispatch(setUserData({ ...userData, credits: result.data.creditsLeft }))
+            }
+            setLoading(false)
+            onStart(result.data)
 
         } catch (error) {
             setError(getErrorMessage(error, "We couldn't start the interview. Please try again."))
             setLoading(false)
         }
     }
+
+    const disabled = !role || !experience || loading || awaitingAnalysis || analyzing
+
     return (
         <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className='min-h-below-header flex items-center justify-center px-4 py-10'>
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className='max-w-6xl mx-auto px-5 sm:px-6 py-10 md:py-14'
+        >
+            <div className='max-w-2xl'>
+                <h1 className='display display-2'>
+                    Set up your <span className='gradient-text'>interview</span>
+                </h1>
+                <p className='text-[16px] leading-relaxed mt-4'>
+                    The role and experience shape the questions. Add a resume and
+                    they'll be written around your actual projects instead of a
+                    generic bank.
+                </p>
+            </div>
 
-            <div className='w-full max-w-6xl bg-surface border border-line rounded-2xl sm:rounded-3xl grid md:grid-cols-2 overflow-hidden'>
+            <div className='grid lg:grid-cols-12 gap-6 mt-10'>
 
-                <motion.div
-                    initial={{ x: -80, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ duration: 0.7 }}
-                    className='relative bg-gradient-to-br from-raised to-surface border-r border-line p-6 sm:p-10 lg:p-12 flex flex-col justify-center'>
+                {/* ================================ FORM ================================ */}
+                <div className='lg:col-span-8 card rounded-3xl p-6 sm:p-8 space-y-7'>
 
-                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-ink mb-4 sm:mb-6">
-                        Start Your AI Interview
-                    </h2>
+                    <div className='grid sm:grid-cols-2 gap-5'>
+                        <div>
+                            <label htmlFor='role' className='block text-sm font-bold text-ink mb-2'>Role</label>
+                            <input
+                                id='role'
+                                type='text'
+                                placeholder='Frontend Engineer'
+                                className={fieldClass}
+                                onChange={(e) => setRole(e.target.value)}
+                                value={role}
+                            />
+                        </div>
 
-                    <p className="text-sm sm:text-base text-muted mb-6 sm:mb-10">
-                        Practice real interview scenarios powered by AI.
-                        Improve communication, technical skills, and confidence.
-                    </p>
-
-                    <div className='space-y-5'>
-
-                        {
-                            [
-                                {
-                                    icon: <FaUserTie className="text-accent text-xl" />,
-                                    text: "Choose Role & Experience",
-                                },
-                                {
-                                    icon: <FaMicrophoneAlt className="text-accent text-xl" />,
-                                    text: "Smart Voice Interview",
-                                },
-                                {
-                                    icon: <FaChartLine className="text-accent text-xl" />,
-                                    text: "Performance Analytics",
-                                },
-                            ].map((item, index) => (
-                                <motion.div key={index}
-                                    initial={{ y: 30, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    transition={{ delay: 0.3 + index * 0.15 }}
-                                    whileHover={{ scale: 1.03 }}
-                                    className='flex items-center space-x-4 bg-surface border border-line p-4 rounded-xl cursor-pointer'>
-                                    {item.icon}
-                                    <span className='text-ink font-medium'>{item.text}</span>
-
-                                </motion.div>
-                            ))
-                        }
+                        <div>
+                            <label htmlFor='experience' className='block text-sm font-bold text-ink mb-2'>Experience</label>
+                            <input
+                                id='experience'
+                                type='text'
+                                placeholder='2 years'
+                                className={fieldClass}
+                                onChange={(e) => setExperience(e.target.value)}
+                                value={experience}
+                            />
+                        </div>
                     </div>
 
+                    {/* Two options shown as two choices rather than hidden inside a
+                        select — a dropdown that only ever holds two items costs a
+                        click and hides the difference between them, which here is
+                        the whole decision. */}
+                    <fieldset>
+                        <legend className='text-sm font-bold text-ink mb-2'>Interview type</legend>
 
+                        <div className='grid sm:grid-cols-2 gap-3'>
+                            {MODES.map((option) => {
+                                const selected = mode === option.value
 
-                </motion.div>
+                                return (
+                                    <label
+                                        key={option.value}
+                                        className={`cursor-pointer rounded-2xl border p-4 transition-colors ${
+                                            selected
+                                                ? "border-accent bg-accent-soft"
+                                                : "border-line hover:border-line-strong"
+                                        }`}
+                                    >
+                                        <input
+                                            type='radio'
+                                            name='mode'
+                                            value={option.value}
+                                            checked={selected}
+                                            onChange={(e) => setMode(e.target.value)}
+                                            className='sr-only'
+                                        />
 
+                                        <span className='flex items-center gap-2.5'>
+                                            <span className={`w-9 h-9 rounded-xl grid place-items-center shrink-0 ${
+                                                selected ? "bg-accent text-white" : "bg-sunken text-muted"
+                                            }`}>
+                                                {option.icon}
+                                            </span>
 
+                                            <span className={`text-[15px] font-bold ${selected ? "text-accent" : "text-ink"}`}>
+                                                {option.label}
+                                            </span>
 
-                <motion.div
-                    initial={{ x: 80, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ duration: 0.7 }}
-                    className="p-6 sm:p-10 lg:p-12 bg-surface">
+                                            {selected && (
+                                                <span className='ml-auto w-5 h-5 rounded-full bg-accent text-white grid place-items-center shrink-0'>
+                                                    <FiCheck size={12} strokeWidth={3} />
+                                                </span>
+                                            )}
+                                        </span>
 
-                    <h2 className='text-xl sm:text-2xl lg:text-3xl font-bold text-ink mb-6 sm:mb-8'>
-                        Interview SetUp
-                    </h2>
-
-
-                    <div className='space-y-6'>
-
-                        <div className='relative'>
-                            <FaUserTie className='absolute top-4 left-4 text-faint' />
-
-                            <input type='text' placeholder='Enter role'
-                                className='w-full pl-12 pr-4 py-3 border border-line rounded-xl focus:ring-2 focus:ring-accent/40 focus:border-line-strong outline-none transition'
-                                onChange={(e) => setRole(e.target.value)} value={role} />
+                                        <span className='block text-sm leading-relaxed mt-2.5'>{option.hint}</span>
+                                    </label>
+                                )
+                            })}
                         </div>
+                    </fieldset>
 
+                    {/* =============================== RESUME =============================== */}
+                    <div>
+                        <p className='text-sm font-bold text-ink mb-2'>
+                            Resume <span className='font-medium text-faint'>· optional</span>
+                        </p>
 
-                        <div className='relative'>
-                            <FaBriefcase className='absolute top-4 left-4 text-faint' />
+                        <input
+                            ref={fileInputRef}
+                            type='file'
+                            accept='application/pdf'
+                            className='hidden'
+                            onChange={(e) => handleSelectResume(e.target.files[0])}
+                        />
 
-                            <input type='text' placeholder='Experience (e.g. 2 years)'
-                                className='w-full pl-12 pr-4 py-3 border border-line rounded-xl focus:ring-2 focus:ring-accent/40 focus:border-line-strong outline-none transition'
-                                onChange={(e) => setExperience(e.target.value)} value={experience} />
+                        {!analysisDone ? (
+                            <div className='rounded-2xl border-2 border-dashed border-line'>
+                                <button
+                                    type='button'
+                                    onClick={() => fileInputRef.current?.click()}
+                                    disabled={analyzing}
+                                    className='w-full px-6 py-8 text-center rounded-2xl hover:bg-raised transition-colors disabled:opacity-60'
+                                >
+                                    <span className='w-12 h-12 mx-auto rounded-2xl grid place-items-center text-white bg-gradient-to-br from-grad-from to-grad-via'>
+                                        <FiUploadCloud size={21} />
+                                    </span>
 
+                                    <span className='block text-[15px] font-bold text-ink mt-4'>
+                                        {resumeFile ? resumeFile.name : "Attach a PDF resume"}
+                                    </span>
 
-
-                        </div>
-
-                        <select value={mode}
-                            onChange={(e) => setMode(e.target.value)}
-                            className='w-full py-3 px-4 border border-line rounded-xl focus:ring-2 focus:ring-accent/40 focus:border-line-strong outline-none transition'>
-
-                            <option value="Technical">Technical Interview</option>
-                            <option value="HR">HR Interview</option>
-
-                        </select>
-
-                        {!analysisDone && (
-                            <motion.div
-                                whileHover={{ scale: 1.02 }}
-                                onClick={() => document.getElementById("resumeUpload").click()}
-                                className='border-2 border-dashed border-line-strong rounded-xl p-8 text-center cursor-pointer hover:border-accent hover:bg-accent-soft transition'>
-
-                                <FaFileUpload className='text-4xl mx-auto text-accent mb-3' />
-
-                                <input type="file"
-                                    accept="application/pdf"
-                                    id="resumeUpload"
-                                    className='hidden'
-                                    onChange={(e) => handleSelectResume(e.target.files[0])} />
-
-                                <p className='text-muted font-medium'>
-                                    {resumeFile ? resumeFile.name : "Click to upload resume (Optional)"}
-                                </p>
-
-                                {analyzing && (
-                                    <p className='mt-3 text-sm text-muted'>
-                                        Reading your resume...
-                                    </p>
-                                )}
+                                    <span className='block text-sm mt-1'>
+                                        {analyzing
+                                            ? "Reading it now…"
+                                            : resumeFile
+                                                ? "Not read yet — retry below, or continue without it."
+                                                : "Questions will reference your projects by name."}
+                                    </span>
+                                </button>
 
                                 {resumeFile && !analyzing && (
-                                    <div className='mt-4 flex flex-wrap items-center justify-center gap-3'>
-                                        <motion.button
-                                            whileHover={{ scale: 1.02 }}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleUploadResume()
-                                            }}
-
-                                            className='bg-ink text-on-ink px-5 py-2 rounded-lg hover:bg-ink/90 transition'>
-                                            Retry Analysis
-                                        </motion.button>
+                                    <div className='flex flex-wrap items-center justify-center gap-3 px-6 pb-6'>
+                                        <button
+                                            type='button'
+                                            onClick={() => handleUploadResume()}
+                                            className='h-10 px-5 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-full transition-colors'
+                                        >
+                                            Retry analysis
+                                        </button>
 
                                         <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setResumeSkipped(true);
-                                            }}
-                                            className='text-sm text-muted underline hover:text-ink transition'>
-                                            Continue without resume
+                                            type='button'
+                                            onClick={() => setResumeSkipped(true)}
+                                            className='h-10 px-5 border border-line hover:border-line-strong text-ink text-sm font-bold rounded-full transition-colors'
+                                        >
+                                            Continue without it
                                         </button>
                                     </div>
                                 )}
-
-                            </motion.div>
-
-
-                        )}
-
-                        {analysisDone && (
+                            </div>
+                        ) : (
                             <motion.div
-                                initial={{ opacity: 0, y: 20 }}
+                                initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className='bg-raised border border-line rounded-xl p-5 space-y-4'>
-                                <h3 className='text-lg font-semibold text-ink'>
-                                    Resume Analysis Result</h3>
+                                className='rounded-2xl border border-good/25 bg-good-soft p-5'
+                            >
+                                <div className='flex items-center justify-between gap-3 mb-4'>
+                                    <span className='inline-flex items-center gap-2 text-sm font-bold text-good'>
+                                        <FiCheck size={15} strokeWidth={3} />
+                                        Resume read
+                                    </span>
+
+                                    <button
+                                        type='button'
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className='text-sm font-bold text-muted hover:text-ink transition-colors'
+                                    >
+                                        Replace
+                                    </button>
+                                </div>
 
                                 {projects.length > 0 && (
-                                    <div>
-                                        <p className='font-medium text-ink mb-1'>
-                                            Projects:</p>
-
-                                        <ul className='list-disc list-inside text-muted space-y-1'>
+                                    <div className='mb-4'>
+                                        <p className='eyebrow mb-2'>Projects found</p>
+                                        <ul className='space-y-1.5'>
                                             {projects.map((p, i) => (
-                                                <li key={i}>{p}</li>
+                                                <li key={i} className='flex items-start gap-2.5 text-sm'>
+                                                    <FiFileText size={14} className='mt-0.5 shrink-0 text-good' />
+                                                    {p}
+                                                </li>
                                             ))}
                                         </ul>
                                     </div>
@@ -270,45 +306,65 @@ function Step1SetUp({ onStart }) {
 
                                 {skills.length > 0 && (
                                     <div>
-                                        <p className='font-medium text-ink mb-1'>
-                                            Skills:</p>
-
-                                        <div className='flex flex-wrap gap-2'>
+                                        <p className='eyebrow mb-2'>Skills found</p>
+                                        <div className='flex flex-wrap gap-1.5'>
                                             {skills.map((s, i) => (
-                                                <span key={i} className='bg-accent-soft text-accent px-3 py-1 rounded-full text-sm'>{s}</span>
+                                                <span key={i} className='text-xs font-bold text-ink bg-white border border-line px-2.5 py-1 rounded-full'>
+                                                    {s}
+                                                </span>
                                             ))}
                                         </div>
                                     </div>
                                 )}
-
                             </motion.div>
                         )}
-
-
-                        <Alert message={error} onClose={() => setError("")} />
-
-                        {awaitingAnalysis && !analyzing && (
-                            <p className='text-sm text-warn'>
-                                Your resume hasn't been read yet. Retry the analysis so the questions
-                                match it, or continue without it.
-                            </p>
-                        )}
-
-                        <motion.button
-                        onClick={handleStart}
-                            disabled={!role || !experience || loading || awaitingAnalysis}
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.95 }}
-                            className='w-full disabled:opacity-50 disabled:cursor-not-allowed bg-accent hover:bg-accent/90 text-on-ink py-3 rounded-full text-lg font-semibold transition duration-300'>
-                            {loading ? "Starting..." : analyzing ? "Reading resume..." : "Start Interview"}
-
-
-                        </motion.button>
                     </div>
 
-                </motion.div>
-            </div>
+                    <Alert message={error} onClose={() => setError("")} />
 
+                    {awaitingAnalysis && !analyzing && (
+                        <p className='text-sm font-semibold text-warn leading-relaxed'>
+                            Your resume hasn't been read yet. Retry the analysis so the
+                            questions match it, or continue without it.
+                        </p>
+                    )}
+                </div>
+
+                {/* =============================== SUMMARY =============================== */}
+                <aside className='lg:col-span-4'>
+                    <div className='card rounded-3xl p-6 sm:p-7 lg:sticky lg:top-24'>
+                        <h2 className='display text-[19px] mb-5'>Before you start</h2>
+
+                        <dl className='space-y-3.5'>
+                            {[
+                                { k: "Questions", v: "5" },
+                                { k: "Cost", v: "50 credits" },
+                                { k: "You have", v: `${userData?.credits ?? 0} credits` },
+                            ].map((row) => (
+                                <div key={row.k} className='flex items-center justify-between gap-4 text-sm'>
+                                    <dt>{row.k}</dt>
+                                    <dd className='font-bold text-ink tabular-nums'>{row.v}</dd>
+                                </div>
+                            ))}
+                        </dl>
+
+                        <button
+                            onClick={handleStart}
+                            disabled={disabled}
+                            className='group w-full h-12 mt-7 text-white text-[15px] font-bold rounded-full transition-opacity inline-flex items-center justify-center gap-2 bg-gradient-to-r from-grad-from to-grad-via hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed'
+                        >
+                            {loading ? "Generating questions…" : analyzing ? "Reading resume…" : "Start interview"}
+                            {!loading && !analyzing && (
+                                <FiArrowRight size={16} className='group-hover:translate-x-0.5 transition-transform' />
+                            )}
+                        </button>
+
+                        <p className='text-xs text-faint leading-relaxed mt-4'>
+                            50 credits are deducted when the questions are generated.
+                        </p>
+                    </div>
+                </aside>
+            </div>
         </motion.div>
     )
 }

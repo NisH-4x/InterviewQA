@@ -7,12 +7,12 @@ import Navbar from '../components/Navbar';
 import Step3Report from '../components/Step3Report';
 
 function InterviewReport() {
-  const {id} = useParams()
+  const { id } = useParams()
   const navigate = useNavigate()
-  const [report,setReport] = useState(null);
+  const [report, setReport] = useState(null);
   const [error, setError] = useState("");
 
-  useEffect(()=>{
+  useEffect(() => {
     const fetchReport = async () => {
       setError("")
       setReport(null)
@@ -27,29 +27,33 @@ function InterviewReport() {
     }
 
     fetchReport()
-  },[id])
+  }, [id])
 
   // The header renders in every state, so the page never appears chromeless
   // while loading or after a failure.
   return (
     <>
-      <Navbar/>
+      <Navbar />
 
       {error ? (
-        <div className='min-h-below-header flex items-center justify-center px-6'>
-          <div className='w-full max-w-sm text-center'>
-            <Alert message={error} className='text-left mb-5' />
+        <div className='min-h-below-header grid place-items-center px-5 py-20'>
+          <div className='card rounded-3xl p-8 sm:p-10 w-full max-w-md text-center'>
+            <h1 className='display text-[26px] mb-4'>
+              We couldn't open this report
+            </h1>
+
+            <Alert message={error} className='text-left mb-7' />
 
             <button
               onClick={() => navigate("/history")}
-              className='h-11 px-5 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition'
+              className='h-11 px-6 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-full transition-colors'
             >
               Back to history
             </button>
           </div>
         </div>
       ) : (
-        <Step3Report report={report}/>
+        <Step3Report report={report} />
       )}
     </>
   )

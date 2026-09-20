@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from "motion/react"
-import { FiEdit2, FiCheck, FiX, FiArrowRight, FiCamera, FiTrash2 } from 'react-icons/fi'
+import { FiCheck, FiX, FiArrowRight, FiCamera, FiEdit2, FiTrash2 } from 'react-icons/fi'
 import { HiOutlineLogout } from 'react-icons/hi'
 import api, { clearToken } from '../utils/api'
 import { getErrorMessage } from '../utils/errorMessage'
 import { fileToAvatarDataUrl, ACCEPT_ATTRIBUTE, MAX_UPLOAD_MB } from '../utils/avatar'
+import { toneFor } from '../utils/score'
 import Alert from '../components/Alert'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -160,73 +161,60 @@ function Profile() {
         return (
             <>
                 <Navbar />
-                <div className='min-h-below-header flex items-center justify-center'>
-                    <p className='text-muted text-sm'>Loading profile…</p>
+                <div className='min-h-below-header grid place-items-center'>
+                    <p className='text-sm font-semibold text-faint'>Loading profile…</p>
                 </div>
             </>
         )
     }
 
     const stats = [
-        { label: "Interviews taken", value: loadingStats ? "…" : completed.length },
-        { label: "Average score", value: loadingStats ? "…" : averageScore, suffix: completed.length ? "/10" : "" },
-        { label: "Best score", value: loadingStats ? "…" : bestScore, suffix: completed.length ? "/10" : "" },
-        { label: "Credits left", value: userData.credits ?? 0 },
+        { label: "Interviews taken", value: loadingStats ? "—" : completed.length, suffix: "" },
+        { label: "Average score", value: loadingStats ? "—" : averageScore, suffix: completed.length ? "/10" : "" },
+        { label: "Best score", value: loadingStats ? "—" : bestScore, suffix: completed.length ? "/10" : "" },
+        { label: "Credits left", value: userData.credits ?? 0, suffix: "" },
     ]
 
-    const card = 'bg-surface border border-line rounded-2xl'
-
     return (
-        <>
+        <div className='min-h-screen flex flex-col'>
+            <div
+                aria-hidden='true'
+                className='pointer-events-none absolute inset-x-0 top-0 h-[480px] -z-10 bg-grid bg-grid-fade'
+            />
+
             <Navbar />
 
-            <div className='min-h-below-header'>
-                <div className='max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14'>
+            <main className='flex-1'>
+                <div className='max-w-5xl mx-auto px-5 sm:px-6 py-12 md:py-14'>
 
-                    <div className='mb-8 sm:mb-10'>
-                        <p className='eyebrow mb-3'>Profile</p>
-                        <h1 className='text-[26px] sm:text-[36px] font-semibold tracking-display leading-tight'>
-                            Your account
-                        </h1>
-                    </div>
-
-                    <div className='space-y-3 mb-6'>
-                        <Alert message={error} onClose={() => setError("")} />
-                        <Alert message={success} variant='success' onClose={() => setSuccess("")} />
-                    </div>
-
-                    {/* Identity */}
+                    {/* ============================= IDENTITY ============================= */}
                     <motion.section
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4 }}
-                        className={`${card} p-5 sm:p-7 mb-5`}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        className='card rounded-3xl p-6 sm:p-8'
                     >
-                        <div className='flex items-start gap-4 sm:gap-5'>
+                        <div className='flex flex-col sm:flex-row sm:items-center gap-6'>
                             <div className='shrink-0'>
                                 <button
                                     type='button'
                                     onClick={() => fileInputRef.current?.click()}
                                     disabled={uploading}
                                     aria-label='Change profile picture'
-                                    className='group relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-ink text-on-ink flex items-center justify-center text-xl sm:text-2xl font-semibold disabled:opacity-60'
+                                    className='group relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden grid place-items-center text-white display text-[30px] bg-gradient-to-br from-grad-from via-grad-via to-grad-to disabled:opacity-60'
                                 >
                                     {userData.avatar ? (
-                                        <img
-                                            src={userData.avatar}
-                                            alt=''
-                                            className='w-full h-full object-cover'
-                                        />
+                                        <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
                                     ) : (
-                                        userData.name?.slice(0, 1).toUpperCase()
+                                        <span className='text-white'>{userData.name?.slice(0, 1).toUpperCase()}</span>
                                     )}
 
-                                    <span className='absolute inset-0 bg-black/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity'>
+                                    <span className='absolute inset-0 bg-ink/60 grid place-items-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity'>
                                         <FiCamera size={18} />
                                     </span>
 
                                     {uploading && (
-                                        <span className='absolute inset-0 bg-black/60 text-white text-[10px] flex items-center justify-center'>
+                                        <span className='absolute inset-0 bg-ink/70 grid place-items-center text-[10px] font-bold'>
                                             Saving…
                                         </span>
                                     )}
@@ -239,34 +227,11 @@ function Profile() {
                                     onChange={handleFileChange}
                                     className='hidden'
                                 />
-
-                                <div className='mt-2 flex flex-col items-center gap-1'>
-                                    <button
-                                        type='button'
-                                        onClick={() => fileInputRef.current?.click()}
-                                        disabled={uploading}
-                                        className='text-xs text-muted hover:text-ink transition disabled:opacity-60'
-                                    >
-                                        Change
-                                    </button>
-
-                                    {userData.avatar && (
-                                        <button
-                                            type='button'
-                                            onClick={() => saveAvatar("", "Profile picture removed.")}
-                                            disabled={uploading}
-                                            className='text-xs text-muted hover:text-danger transition disabled:opacity-60 inline-flex items-center gap-1'
-                                        >
-                                            <FiTrash2 size={11} />
-                                            Remove
-                                        </button>
-                                    )}
-                                </div>
                             </div>
 
                             <div className='flex-1 min-w-0'>
                                 {editing ? (
-                                    <form onSubmit={saveName} className='flex flex-col sm:flex-row sm:items-center gap-2.5'>
+                                    <form onSubmit={saveName} className='flex flex-col sm:flex-row sm:items-center gap-2.5 max-w-lg'>
                                         <input
                                             type='text'
                                             value={nameDraft}
@@ -275,14 +240,14 @@ function Profile() {
                                             autoFocus
                                             disabled={saving}
                                             aria-label='Display name'
-                                            className='flex-1 min-w-0 h-10 bg-surface border border-line rounded-lg px-3 text-sm outline-none transition focus:border-ink/30 focus:ring-4 focus:ring-ink/5 disabled:opacity-60'
+                                            className='flex-1 min-w-0 h-11 bg-white border border-line rounded-xl px-4 text-[15px] text-ink outline-none transition-colors focus:border-accent disabled:opacity-60'
                                         />
 
                                         <div className='flex items-center gap-2 shrink-0'>
                                             <button
                                                 type='submit'
                                                 disabled={saving}
-                                                className='h-10 px-4 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition disabled:opacity-60 inline-flex items-center gap-1.5'
+                                                className='h-11 px-5 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-full transition-colors disabled:opacity-60 inline-flex items-center gap-1.5'
                                             >
                                                 <FiCheck size={15} />
                                                 {saving ? "Saving…" : "Save"}
@@ -292,7 +257,7 @@ function Profile() {
                                                 type='button'
                                                 onClick={() => { setEditing(false); setError("") }}
                                                 disabled={saving}
-                                                className='h-10 px-3 border border-line hover:border-line-strong text-sm rounded-lg transition inline-flex items-center gap-1.5'
+                                                className='h-11 px-4 border border-line hover:border-line-strong text-ink text-sm font-bold rounded-full transition-colors inline-flex items-center gap-1.5'
                                             >
                                                 <FiX size={15} />
                                                 Cancel
@@ -300,122 +265,150 @@ function Profile() {
                                         </div>
                                     </form>
                                 ) : (
-                                    <div className='flex items-start justify-between gap-3'>
-                                        <div className='min-w-0'>
-                                            <h2 className='font-semibold text-lg truncate'>{userData.name}</h2>
-                                            <p className='text-sm text-muted truncate'>{userData.email}</p>
-                                        </div>
+                                    <>
+                                        <h1 className='display display-3 truncate'>{userData.name}</h1>
+                                        <p className='text-[15px] truncate mt-1'>{userData.email}</p>
 
-                                        <button
-                                            onClick={startEditing}
-                                            className='shrink-0 h-9 px-3 border border-line hover:border-line-strong text-sm rounded-lg transition inline-flex items-center gap-1.5'
-                                        >
-                                            <FiEdit2 size={14} />
-                                            <span className='hidden sm:inline'>Edit name</span>
-                                        </button>
-                                    </div>
+                                        <div className='flex flex-wrap items-center gap-2.5 mt-4'>
+                                            <button
+                                                onClick={startEditing}
+                                                className='h-11 sm:h-9 px-4 border border-line hover:border-line-strong text-ink text-sm font-bold rounded-full transition-colors inline-flex items-center gap-1.5'
+                                            >
+                                                <FiEdit2 size={13} />
+                                                Edit name
+                                            </button>
+
+                                            {userData.avatar && (
+                                                <button
+                                                    type='button'
+                                                    onClick={() => saveAvatar("", "Profile picture removed.")}
+                                                    disabled={uploading}
+                                                    className='h-11 sm:h-9 px-4 text-danger text-sm font-bold rounded-full hover:bg-danger-soft transition-colors inline-flex items-center gap-1.5 disabled:opacity-60'
+                                                >
+                                                    <FiTrash2 size={13} />
+                                                    Remove picture
+                                                </button>
+                                            )}
+                                        </div>
+                                    </>
                                 )}
 
-                                <p className='text-xs text-faint mt-3'>
+                                <p className='text-sm text-faint mt-4'>
                                     Member since {formatDate(userData.createdAt)}
                                     <span className='hidden sm:inline'>
-                                        {" · "}JPEG, PNG or WebP, up to {MAX_UPLOAD_MB}MB
+                                        {`  ·  JPEG, PNG or WebP up to ${MAX_UPLOAD_MB}MB`}
                                     </span>
                                 </p>
                             </div>
                         </div>
                     </motion.section>
 
-                    {/* Stats */}
+                    <div className='space-y-3 mt-6 empty:mt-0'>
+                        <Alert message={error} onClose={() => setError("")} />
+                        <Alert message={success} variant='success' onClose={() => setSuccess("")} />
+                    </div>
+
+                    {/* ============================== FIGURES ============================== */}
                     <motion.section
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: 0.06 }}
-                        className='grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5'
+                        transition={{ duration: 0.45, delay: 0.06 }}
+                        className='grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6'
                     >
                         {stats.map((stat) => (
-                            <div key={stat.label} className={`${card} p-4 sm:p-5`}>
-                                <p className='text-[26px] sm:text-[32px] font-semibold tracking-display leading-none tabular-nums'>
+                            <div key={stat.label} className='card p-5 sm:p-6'>
+                                <p className='display text-[clamp(1.625rem,6vw,2.375rem)] leading-none tabular-nums'>
                                     {stat.value}
-                                    {stat.suffix && <span className='text-base text-faint font-normal'>{stat.suffix}</span>}
+                                    {stat.suffix && <span className='text-faint text-base'>{stat.suffix}</span>}
                                 </p>
-                                <p className='text-xs text-muted mt-2'>{stat.label}</p>
+                                <p className='text-sm font-semibold text-faint mt-2.5'>{stat.label}</p>
                             </div>
                         ))}
                     </motion.section>
 
-                    {/* Recent interviews */}
+                    {/* ========================== RECENT INTERVIEWS ========================== */}
                     <motion.section
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: 0.12 }}
-                        className={`${card} p-5 sm:p-7 mb-5`}
+                        transition={{ duration: 0.45, delay: 0.12 }}
+                        className='card rounded-3xl p-6 sm:p-8 mt-6'
                     >
-                        <div className='flex items-center justify-between gap-3 mb-5'>
-                            <p className='eyebrow'>Recent interviews</p>
+                        <div className='flex items-center justify-between gap-4 mb-6'>
+                            <h2 className='display text-[22px]'>Recent interviews</h2>
 
                             {interviews.length > 0 && (
-                                <Link to='/history' className='text-sm text-muted hover:text-ink transition inline-flex items-center gap-1'>
+                                <Link
+                                    to='/history'
+                                    className='group text-sm font-bold text-accent inline-flex items-center gap-1.5 shrink-0 py-2.5 -my-2.5'
+                                >
                                     View all
-                                    <FiArrowRight size={14} />
+                                    <FiArrowRight size={14} className='group-hover:translate-x-0.5 transition-transform' />
                                 </Link>
                             )}
                         </div>
 
                         {loadingStats ? (
-                            <p className='text-sm text-muted'>Loading…</p>
+                            <p className='text-sm font-semibold text-faint'>Loading…</p>
                         ) : interviews.length === 0 ? (
                             <div>
-                                <p className='text-sm text-muted mb-5'>
-                                    You haven't taken an interview yet.
+                                <p className='text-[15px] leading-relaxed mb-6'>
+                                    You haven't taken an interview yet. Your first one costs 50 of
+                                    your {userData.credits ?? 0} credits.
                                 </p>
+
                                 <Link
                                     to='/interview'
-                                    className='h-10 px-4 bg-ink text-on-ink text-sm font-medium rounded-lg hover:bg-ink/90 transition inline-flex items-center gap-2'
+                                    className='group h-11 px-6 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-full transition-colors inline-flex items-center gap-2'
                                 >
                                     Start your first interview
-                                    <FiArrowRight size={14} />
+                                    <FiArrowRight size={15} className='group-hover:translate-x-0.5 transition-transform' />
                                 </Link>
                             </div>
                         ) : (
-                            <div className='divide-y divide-line -my-3'>
-                                {interviews.slice(0, 5).map((item) => (
-                                    <Link
-                                        key={item._id}
-                                        to={`/report/${item._id}`}
-                                        className='py-3 flex items-center justify-between gap-4 group'
-                                    >
-                                        <div className='min-w-0'>
-                                            <p className='text-sm font-medium truncate group-hover:text-accent transition-colors'>
-                                                {item.role}
-                                            </p>
-                                            <p className='text-xs text-muted truncate'>
-                                                {item.experience} · {item.mode} · {formatDate(item.createdAt)}
-                                            </p>
-                                        </div>
+                            <div className='space-y-2.5'>
+                                {interviews.slice(0, 5).map((item) => {
+                                    const score = item.finalScore || 0
+                                    const tone = toneFor(score)
 
-                                        <span className='text-sm font-semibold tabular-nums shrink-0'>
-                                            {item.finalScore || 0}
-                                            <span className='text-faint font-normal'>/10</span>
-                                        </span>
-                                    </Link>
-                                ))}
+                                    return (
+                                        <Link
+                                            key={item._id}
+                                            to={`/report/${item._id}`}
+                                            className='group flex items-center gap-4 rounded-2xl p-3.5 -mx-1 hover:bg-raised transition-colors'
+                                        >
+                                            <span className={`w-11 h-11 shrink-0 rounded-xl grid place-items-center ${tone.soft}`}>
+                                                <span className={`font-bold tabular-nums ${tone.text}`}>{score}</span>
+                                            </span>
+
+                                            <div className='min-w-0 flex-1'>
+                                                <p className='text-[15px] font-bold text-ink truncate group-hover:text-accent transition-colors'>
+                                                    {item.role}
+                                                </p>
+                                                <p className='text-sm truncate'>
+                                                    {item.experience} · {item.mode} · {formatDate(item.createdAt)}
+                                                </p>
+                                            </div>
+
+                                            <FiArrowRight size={16} className='shrink-0 text-faint group-hover:text-accent transition-colors' />
+                                        </Link>
+                                    )
+                                })}
                             </div>
                         )}
                     </motion.section>
 
                     <button
                         onClick={handleLogout}
-                        className='w-full sm:w-auto h-11 px-5 border border-line hover:border-line-strong text-sm rounded-lg transition inline-flex items-center justify-center gap-2 text-danger'
+                        className='h-11 px-6 mt-6 border border-line hover:border-danger hover:bg-danger-soft text-danger text-sm font-bold rounded-full transition-colors inline-flex items-center gap-2'
                     >
                         <HiOutlineLogout size={16} />
                         Sign out
                     </button>
                 </div>
-            </div>
+            </main>
 
             <Footer />
-        </>
+        </div>
     )
 }
 
