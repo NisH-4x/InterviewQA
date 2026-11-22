@@ -67,12 +67,15 @@ export const googleAuth = async (req, res) => {
         const name = decoded.name || email.split("@")[0]
 
         let user = await User.findOne({ email })
+        const created = !user
 
-        if (!user) {
+        if (created) {
             user = await User.create({ name, email })
         }
 
-        return sendSession(res, user)
+        // 201 on first sign-in, so the client can tell a Google sign-up from a
+        // returning Google login, the same way /signup already answers 201.
+        return sendSession(res, user, created ? 201 : 200)
     } catch (error) {
         console.error("Google auth error:", error)
         return res.status(500).json({ message: "Google auth failed" })

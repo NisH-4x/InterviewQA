@@ -241,7 +241,7 @@ Every interview route is scoped to the caller — an interview that belongs to a
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/api/auth/google` | – | Body: `{ idToken }` — a Firebase ID token. Verified server-side, then returns `{ user, token }` and sets the session cookie |
+| `POST` | `/api/auth/google` | – | Body: `{ idToken }` — a Firebase ID token. Verified server-side, then returns `{ user, token }` and sets the session cookie. `201` when this sign-in created the account, `200` for a returning user |
 | `GET` | `/api/health` | – | Liveness probe. No auth, no database query — used by the keep-alive ping |
 | `GET` | `/api/auth/logout` | – | Clears the session cookie |
 | `GET` | `/api/user/current-user` | ✓ | Returns the signed-in user |

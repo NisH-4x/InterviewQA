@@ -10,6 +10,7 @@ import { fileToAvatarDataUrl, ACCEPT_ATTRIBUTE, MAX_UPLOAD_MB } from '../utils/a
 import { toneFor } from '../utils/score'
 import Alert from '../components/Alert'
 import Navbar from '../components/Navbar'
+import { EVENTS, track } from '../utils/analytics'
 import Footer from '../components/Footer'
 import { setUserData } from '../redux/userSlice'
 
@@ -144,6 +145,9 @@ function Profile() {
     }
 
     const handleLogout = async () => {
+        // Before userData clears, so the event is still the user's.
+        track(EVENTS.LOGGED_OUT, { source: "profile" })
+
         try {
             await api.get("/api/auth/logout")
         } catch (error) {
@@ -204,7 +208,7 @@ function Profile() {
                                     className='group relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden grid place-items-center text-white display text-[30px] bg-gradient-to-br from-grad-from via-grad-via to-grad-to disabled:opacity-60'
                                 >
                                     {userData.avatar ? (
-                                        <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
+                                        <img src={userData.avatar} alt='' className='ph-no-capture w-full h-full object-cover' />
                                     ) : (
                                         <span className='text-white'>{userData.name?.slice(0, 1).toUpperCase()}</span>
                                     )}
@@ -266,8 +270,10 @@ function Profile() {
                                     </form>
                                 ) : (
                                     <>
-                                        <h1 className='display display-3 truncate'>{userData.name}</h1>
-                                        <p className='text-[15px] truncate mt-1'>{userData.email}</p>
+                                        {/* Replay never records this page, but autocapture
+                                            still runs on it. */}
+                                        <h1 className='ph-sensitive display display-3 truncate'>{userData.name}</h1>
+                                        <p className='ph-sensitive text-[15px] truncate mt-1'>{userData.email}</p>
 
                                         <div className='flex flex-wrap items-center gap-2.5 mt-4'>
                                             <button
@@ -380,7 +386,7 @@ function Profile() {
                                                 <span className={`font-bold tabular-nums ${tone.text}`}>{score}</span>
                                             </span>
 
-                                            <div className='min-w-0 flex-1'>
+                                            <div className='ph-sensitive min-w-0 flex-1'>
                                                 <p className='text-[15px] font-bold text-ink truncate group-hover:text-accent transition-colors'>
                                                     {item.role}
                                                 </p>

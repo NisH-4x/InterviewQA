@@ -6,6 +6,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
 import { CHART, toneFor } from '../utils/score'
+import { EVENTS, track } from '../utils/analytics'
 
 const VERDICTS = [
   { min: 8, headline: "Ready for job opportunities.", detail: "Excellent clarity and structured responses." },
@@ -181,6 +182,14 @@ function Step3Report({ report }) {
     });
 
     doc.save("Intervexa_Interview_Report.pdf");
+
+    // A plain call, not a hook: this component stays hook-free (see above).
+    // PostHog's $pathname on the event says whether the download came from
+    // the end of an interview (/interview) or from history (/report/:id).
+    track(EVENTS.REPORT_DOWNLOADED, {
+      final_score: finalScore,
+      question_count: questionWiseScore.length,
+    })
   };
 
   return (
@@ -377,7 +386,9 @@ function Step3Report({ report }) {
                     <div className='flex items-start justify-between gap-5 mb-4'>
                       <div className='min-w-0'>
                         <p className='eyebrow mb-2'>Question {i + 1}</p>
-                        <h3 className='text-[17px] font-bold text-ink leading-snug'>
+                        {/* Questions and feedback are written from the user's
+                            resume and answers. */}
+                        <h3 className='ph-sensitive text-[17px] font-bold text-ink leading-snug'>
                           {q.question || "Question not available"}
                         </h3>
                       </div>
@@ -389,7 +400,7 @@ function Step3Report({ report }) {
 
                     <div className='rounded-2xl bg-raised border border-line px-4 py-3.5'>
                       <p className='eyebrow mb-1.5'>Feedback</p>
-                      <p className='text-[15px] leading-relaxed'>
+                      <p className='ph-sensitive text-[15px] leading-relaxed'>
                         {q.feedback && q.feedback.trim() !== ""
                           ? q.feedback
                           : "No feedback available for this question."}

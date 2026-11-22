@@ -10,6 +10,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
+import { EVENTS, track } from '../utils/analytics';
 
 // Every plan unlocks the same features — the only difference is how many
 // interviews you get. Keep this copy honest about that.
@@ -128,6 +129,15 @@ function Pricing() {
 
       const credits = serverPlans[plan.id]?.credits ?? plan.credits
 
+      // Plan, credits and the server's own price. No Razorpay order, payment
+      // or signature ids ever go to PostHog.
+      const purchase = {
+        plan_id: plan.id,
+        credits,
+        amount_inr: result.data.amount / 100,
+        currency: "INR",
+      }
+
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: result.data.amount,
@@ -141,9 +151,16 @@ function Pricing() {
             const verifypay = await api.post("/api/payment/verify", response)
             dispatch(setUserData(verifypay.data.user))
 
+            track(EVENTS.PURCHASE_COMPLETED, purchase)
+
             setSuccess(`Payment successful — ${credits} credits added to your account.`)
             setTimeout(() => navigate("/"), 1800)
           } catch (error) {
+            track(EVENTS.CHECKOUT_FAILED, {
+              plan_id: plan.id,
+              stage: "verify",
+              status: error.response?.status ?? null,
+            })
             setError(getErrorMessage(error, "Your payment went through but we couldn't add the credits. Contact support with your payment id."))
           }
         },
@@ -161,14 +178,28 @@ function Pricing() {
       const rzp = new window.Razorpay(options)
 
       rzp.on("payment.failed", function (response) {
+        // Razorpay's code and reason are fixed enums (BAD_REQUEST_ERROR,
+        // payment_failed, ...). The free-text description stays on screen only.
+        track(EVENTS.CHECKOUT_FAILED, {
+          plan_id: plan.id,
+          stage: "payment",
+          code: response?.error?.code ?? null,
+          reason: response?.error?.reason ?? null,
+        })
         setError(response?.error?.description || "The payment failed. No credits were charged.")
         setLoadingPlan(null)
       })
 
       rzp.open()
+      track(EVENTS.CHECKOUT_STARTED, purchase)
 
       setLoadingPlan(null);
     } catch (error) {
+      track(EVENTS.CHECKOUT_FAILED, {
+        plan_id: plan.id,
+        stage: "order",
+        status: error.response?.status ?? null,
+      })
       setError(getErrorMessage(error, "We couldn't start checkout. Please try again."))
       setLoadingPlan(null);
     }

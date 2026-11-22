@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 import Wordmark from '../components/Wordmark';
+import { EVENTS, identifyUser, track } from '../utils/analytics';
 
 // Mirrors MIN_PASSWORD_LENGTH on the server so the round trip can be skipped.
 const MIN_PASSWORD_LENGTH = 8
@@ -98,6 +99,13 @@ function Auth({ mode: initialMode = "login" }) {
             const result = await api.post("/api/auth/google", { idToken })
 
             setToken(result.data.token)
+
+            // Identify first, so the event below belongs to the account rather
+            // than to the anonymous visitor. The server answers 201 when this
+            // Google sign-in created the account.
+            identifyUser(result.data.user?._id)
+            track(result.status === 201 ? EVENTS.SIGNED_UP : EVENTS.LOGGED_IN, { method: "google" })
+
             dispatch(setUserData(result.data.user))
 
         } catch (error) {
@@ -145,6 +153,10 @@ function Auth({ mode: initialMode = "login" }) {
             const result = await api.post(endpoint, payload)
 
             setToken(result.data.token)
+
+            identifyUser(result.data.user?._id)
+            track(isSignUp ? EVENTS.SIGNED_UP : EVENTS.LOGGED_IN, { method: "email" })
+
             dispatch(setUserData(result.data.user))
         } catch (error) {
             clearToken()

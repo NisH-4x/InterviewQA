@@ -15,6 +15,7 @@ import NotFound from './pages/NotFound'
 import Profile from './pages/Profile'
 import RequireAuth from './components/RequireAuth'
 import ScrollToTop from './components/ScrollToTop'
+import AnalyticsTracker from './components/AnalyticsTracker'
 
 // How long the session check may take before we explain the delay to the user.
 const SLOW_START_MS = 3500
@@ -50,6 +51,7 @@ function App() {
   return (
     <>
       <ScrollToTop/>
+      <AnalyticsTracker/>
 
       <Routes>
         <Route path='/' element={<Home/>}/>

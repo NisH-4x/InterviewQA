@@ -11,6 +11,9 @@ import api from '../utils/api'
 import { getErrorMessage } from '../utils/errorMessage'
 import Alert from './Alert'
 import { FiArrowRight } from 'react-icons/fi'
+import { EVENTS, track } from '../utils/analytics'
+
+const countWords = (text) => text.trim().split(/\s+/).filter(Boolean).length
 
 function Step2Interview({ interviewData, onFinish }) {
   const { interviewId, questions, userName } = interviewData;
@@ -247,19 +250,33 @@ function Step2Interview({ interviewData, onFinish }) {
   };
 
 
-  const submitAnswer = async () => {
+  // timedOut is true when the timer submitted the answer, not the button.
+  const submitAnswer = async ({ timedOut = false } = {}) => {
     if (isSubmitting) return;
     stopMic()
     setIsSubmitting(true)
     setError("")
+
+    const timeTaken = currentQuestion.timeLimit - timeLeft
 
     try {
       const result = await api.post("/api/interview/submit-answer", {
         interviewId,
         questionIndex: currentIndex,
         answer,
-        timeTaken:
-          currentQuestion.timeLimit - timeLeft,
+        timeTaken,
+      })
+
+      // How the answer was given, never what it said.
+      track(EVENTS.ANSWER_SUBMITTED, {
+        question_number: currentIndex + 1,
+        question_count: questions.length,
+        difficulty: currentQuestion.difficulty ?? null,
+        time_limit_seconds: currentQuestion.timeLimit,
+        time_taken_seconds: timeTaken,
+        timed_out: timedOut,
+        answer_word_count: countWords(answer),
+        mic_on: isMicOn,
       })
 
       setFeedback(result.data.feedback)
@@ -297,6 +314,11 @@ function Step2Interview({ interviewData, onFinish }) {
     try {
       const result = await api.post("/api/interview/finish", { interviewId })
 
+      track(EVENTS.INTERVIEW_COMPLETED, {
+        final_score: result.data.finalScore ?? null,
+        question_count: questions.length,
+      })
+
       onFinish(result.data)
     } catch (error) {
       setError(getErrorMessage(error, "We couldn't build your report. Your answers are saved — try again from your history."))
@@ -309,7 +331,7 @@ function Step2Interview({ interviewData, onFinish }) {
     if (!currentQuestion) return;
 
     if (timeLeft === 0 && !isSubmitting && !feedback) {
-      submitAnswer()
+      submitAnswer({ timedOut: true })
     }
   }, [timeLeft]);
 
@@ -347,8 +369,10 @@ function Step2Interview({ interviewData, onFinish }) {
             {/* Caption bar at a fixed height, so the panel below never jumps as
                 the subtitle appears and clears between questions. */}
             <div className='border-t border-line px-5 py-4 min-h-[84px] flex items-center'>
+              {/* ph-sensitive here and below: the greeting has the user's name,
+                  and questions and feedback are written from their resume. */}
               {subtitle ? (
-                <p className='text-sm leading-relaxed text-ink'>{subtitle}</p>
+                <p className='ph-sensitive text-sm leading-relaxed text-ink'>{subtitle}</p>
               ) : (
                 <p className='inline-flex items-center gap-2 text-sm font-bold text-faint'>
                   <span className={`w-2 h-2 rounded-full ${isAIPlaying ? "bg-accent animate-pulse" : "bg-line-strong"}`} />
@@ -385,7 +409,7 @@ function Step2Interview({ interviewData, onFinish }) {
             <div className='py-12 text-center'>
               <span className='badge'>Introduction</span>
 
-              <h2 className='display display-3 max-w-md mx-auto mt-6'>
+              <h2 className='ph-sensitive display display-3 max-w-md mx-auto mt-6'>
                 {userName ? `One moment, ${userName} — ` : "One moment — "}
                 your interviewer is <span className='gradient-text'>introducing themselves</span>
               </h2>
@@ -409,7 +433,7 @@ function Step2Interview({ interviewData, onFinish }) {
                 )}
               </div>
 
-              <h2 className='display text-[clamp(1.25rem,4vw,1.6875rem)] leading-snug mb-7'>
+              <h2 className='ph-sensitive display text-[clamp(1.25rem,4vw,1.6875rem)] leading-snug mb-7'>
                 {currentQuestion?.question}
               </h2>
             </>
@@ -445,7 +469,7 @@ function Step2Interview({ interviewData, onFinish }) {
               </button>
 
               <button
-                onClick={submitAnswer}
+                onClick={() => submitAnswer()}
                 disabled={isSubmitting}
                 className='group flex-1 h-12 rounded-full text-white text-[15px] font-bold transition-opacity inline-flex items-center justify-center gap-2 bg-gradient-to-r from-grad-from to-grad-via hover:opacity-90 disabled:opacity-50'
               >
@@ -462,7 +486,7 @@ function Step2Interview({ interviewData, onFinish }) {
               className='mt-6 rounded-2xl border border-accent-ring bg-accent-soft p-5'
             >
               <p className='eyebrow text-accent mb-2.5'>Interviewer's note</p>
-              <p className='text-[15px] leading-relaxed text-ink/85 mb-6'>{feedback}</p>
+              <p className='ph-sensitive text-[15px] leading-relaxed text-ink/85 mb-6'>{feedback}</p>
 
               <button
                 onClick={handleNext}

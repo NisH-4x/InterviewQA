@@ -154,7 +154,8 @@ function InterviewHistory() {
                                                     <span className={`display text-[20px] tabular-nums ${tone.text}`}>{score}</span>
                                                 </span>
 
-                                                <div className='min-w-0 flex-1'>
+                                                {/* Role and experience are free text the user typed. */}
+                                                <div className='ph-sensitive min-w-0 flex-1'>
                                                     <h3 className='text-[17px] font-bold text-ink truncate group-hover:text-accent transition-colors'>
                                                         {item.role}
                                                     </h3>

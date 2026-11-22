@@ -6,6 +6,7 @@ import { getErrorMessage } from '../utils/errorMessage';
 import Alert from './Alert';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
+import { EVENTS, track } from '../utils/analytics';
 
 const MODES = [
     {
@@ -54,6 +55,9 @@ function Step1SetUp({ onStart }) {
         const formdata = new FormData()
         formdata.append("resume", file)
 
+        // Counts and size only. What the resume says never leaves for PostHog.
+        const fileSizeKb = Math.round(file.size / 1024)
+
         try {
             const result = await api.post("/api/interview/resume", formdata)
 
@@ -66,7 +70,17 @@ function Step1SetUp({ onStart }) {
 
             setAnalyzing(false);
 
+            track(EVENTS.RESUME_ANALYZED, {
+                projects_count: result.data.projects?.length ?? 0,
+                skills_count: result.data.skills?.length ?? 0,
+                file_size_kb: fileSizeKb,
+            })
+
         } catch (error) {
+            track(EVENTS.RESUME_ANALYSIS_FAILED, {
+                status: error.response?.status ?? null,
+                file_size_kb: fileSizeKb,
+            })
             setError(getErrorMessage(error, "We couldn't read that resume. Try a different PDF, or continue without it."))
             setAnalyzing(false);
         }
@@ -96,10 +110,24 @@ function Step1SetUp({ onStart }) {
             if (userData) {
                 dispatch(setUserData({ ...userData, credits: result.data.creditsLeft }))
             }
+
+            // Role and experience are typed by the user, so they stay out.
+            // Mode is one of two fixed values.
+            track(EVENTS.INTERVIEW_STARTED, {
+                mode,
+                question_count: result.data.questions?.length ?? 0,
+                used_resume: Boolean(resumeText),
+            })
+
             setLoading(false)
             onStart(result.data)
 
         } catch (error) {
+            // A 400 here is usually "not enough credits".
+            track(EVENTS.INTERVIEW_START_FAILED, {
+                mode,
+                status: error.response?.status ?? null,
+            })
             setError(getErrorMessage(error, "We couldn't start the interview. Please try again."))
             setLoading(false)
         }
@@ -216,11 +244,13 @@ function Step1SetUp({ onStart }) {
                             Resume <span className='font-medium text-faint'>· optional</span>
                         </p>
 
+                        {/* ph-no-capture: replay masks every input except file
+                            inputs, whose value (the file name) it records as is. */}
                         <input
                             ref={fileInputRef}
                             type='file'
                             accept='application/pdf'
-                            className='hidden'
+                            className='ph-no-capture hidden'
                             onChange={(e) => handleSelectResume(e.target.files[0])}
                         />
 
@@ -236,7 +266,8 @@ function Step1SetUp({ onStart }) {
                                         <FiUploadCloud size={21} />
                                     </span>
 
-                                    <span className='block text-[15px] font-bold text-ink mt-4'>
+                                    {/* File names are often the user's full name. */}
+                                    <span className='ph-sensitive block text-[15px] font-bold text-ink mt-4'>
                                         {resumeFile ? resumeFile.name : "Attach a PDF resume"}
                                     </span>
 
@@ -290,8 +321,9 @@ function Step1SetUp({ onStart }) {
                                     </button>
                                 </div>
 
+                                {/* Projects and skills come straight out of the resume. */}
                                 {projects.length > 0 && (
-                                    <div className='mb-4'>
+                                    <div className='ph-sensitive mb-4'>
                                         <p className='eyebrow mb-2'>Projects found</p>
                                         <ul className='space-y-1.5'>
                                             {projects.map((p, i) => (
@@ -305,7 +337,7 @@ function Step1SetUp({ onStart }) {
                                 )}
 
                                 {skills.length > 0 && (
-                                    <div>
+                                    <div className='ph-sensitive'>
                                         <p className='eyebrow mb-2'>Skills found</p>
                                         <div className='flex flex-wrap gap-1.5'>
                                             {skills.map((s, i) => (

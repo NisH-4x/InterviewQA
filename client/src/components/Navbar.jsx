@@ -7,6 +7,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import api, { clearToken } from '../utils/api';
 import { setUserData } from '../redux/userSlice';
 import Wordmark from './Wordmark';
+import { EVENTS, track } from '../utils/analytics';
 
 const NAV_LINKS = [
     { to: "/interview", label: "Interview" },
@@ -59,6 +60,10 @@ function Navbar() {
     }, [mobileOpen])
 
     const handleLogout = async () => {
+        // Captured while still identified. AnalyticsTracker resets PostHog
+        // once userData clears below.
+        track(EVENTS.LOGGED_OUT, { source: "navbar" })
+
         try {
             await api.get("/api/auth/logout")
         } catch (error) {
@@ -85,7 +90,9 @@ function Navbar() {
     const avatar = (size, text = 'text-xs') => (
         <span className={`${size} ${text} rounded-full overflow-hidden shrink-0 grid place-items-center font-bold text-white bg-gradient-to-br from-grad-from to-grad-to`}>
             {userData?.avatar
-                ? <img src={userData.avatar} alt='' className='w-full h-full object-cover' />
+                // ph-no-capture: a photo of the user, kept out of replays and
+                // autocapture (its src is the whole image as a data URL).
+                ? <img src={userData.avatar} alt='' className='ph-no-capture w-full h-full object-cover' />
                 : initial}
         </span>
     )
@@ -155,7 +162,7 @@ function Navbar() {
                                         <div className='px-2.5 py-2.5 mb-1 border-b border-line flex items-center gap-2.5'>
                                             {avatar('w-9 h-9', 'text-sm')}
 
-                                            <div className='min-w-0'>
+                                            <div className='ph-sensitive min-w-0'>
                                                 <p className='text-sm font-bold text-ink truncate'>{userData.name}</p>
                                                 <p className='text-xs text-faint truncate'>{userData.email}</p>
                                             </div>
