@@ -103,7 +103,7 @@ function Auth({ mode: initialMode = "login" }) {
             // Identify first, so the event below belongs to the account rather
             // than to the anonymous visitor. The server answers 201 when this
             // Google sign-in created the account.
-            identifyUser(result.data.user?._id)
+            identifyUser(result.data.user)
             track(result.status === 201 ? EVENTS.SIGNED_UP : EVENTS.LOGGED_IN, { method: "google" })
 
             dispatch(setUserData(result.data.user))
@@ -154,7 +154,7 @@ function Auth({ mode: initialMode = "login" }) {
 
             setToken(result.data.token)
 
-            identifyUser(result.data.user?._id)
+            identifyUser(result.data.user)
             track(isSignUp ? EVENTS.SIGNED_UP : EVENTS.LOGGED_IN, { method: "email" })
 
             dispatch(setUserData(result.data.user))

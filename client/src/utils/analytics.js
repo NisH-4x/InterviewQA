@@ -23,6 +23,9 @@ import posthog from "posthog-js"
  *    token, passwords, resume text and interview answers.
  *  - Custom events carry ids, counts, enums and scores only. Never put names,
  *    emails, free text the user typed, or payment ids into one.
+ *  - The signed-in user's name and email are set once as person properties
+ *    by identifyUser(), so the Persons view can label them. That is the only
+ *    place they are sent.
  */
 
 const token = (import.meta.env.VITE_POSTHOG_PROJECT_TOKEN || "").trim()
@@ -136,18 +139,42 @@ export function syncReplayWithRoute(pathname) {
     }
 }
 
+// Last identity sent this page load, so the Auth handlers and AnalyticsTracker
+// (which both see the same sign-in) don't send it twice.
+let lastIdentifyKey = null
+
 /**
- * Ties this browser's events to the account. Uses the database id only: it is
- * stable across sessions and devices, and it isn't personal data the way an
- * email address is.
+ * Ties this browser's events to the account and labels the PostHog person.
+ *
+ * distinct_id is the account's database id: stable across sessions and
+ * devices, and unchanged if the user edits their name. The email is never the
+ * distinct_id.
+ *
+ * name and email go on the *person* (as $set via identify), so the Persons
+ * view can show who someone is. They are never added to event properties.
+ *
+ * Takes the user object already returned by the auth endpoints and
+ * /current-user; nothing is fetched here.
  */
-export function identifyUser(userId) {
-    if (!analyticsEnabled || !userId) return
+export function identifyUser(user) {
+    if (!analyticsEnabled || !user?._id) return
 
-    const distinctId = String(userId)
-    if (posthog.get_distinct_id() === distinctId) return
+    const distinctId = String(user._id)
 
-    posthog.identify(distinctId)
+    const personProperties = {}
+    if (user.email) personProperties.email = user.email
+    if (user.name) personProperties.name = user.name
+
+    // Re-sends when the name changes (e.g. edited on the profile page), and once
+    // per page load for a restored session so accounts identified before
+    // these properties existed get them too.
+    const key = JSON.stringify([distinctId, personProperties.email, personProperties.name])
+    if (key === lastIdentifyKey) return
+    lastIdentifyKey = key
+
+    // When this browser is already identified as distinctId, posthog-js turns
+    // this into a person-property update instead of a new identify.
+    posthog.identify(distinctId, personProperties)
 }
 
 /**
@@ -158,6 +185,8 @@ export function identifyUser(userId) {
  */
 export function forgetUserIfIdentified() {
     if (!analyticsEnabled) return
+
+    lastIdentifyKey = null
 
     if (posthog.get_property("$user_state") === "identified") {
         posthog.reset()
